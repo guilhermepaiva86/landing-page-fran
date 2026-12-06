@@ -52,9 +52,9 @@
 │   └── variables.css
 ├── estrutura.txt
 ├── imoveis
-│   ├── imovel1.html
-│   ├── imovel2.html
-│   └── imovel3.html
+│   ├── lote-real-park-ii-vila-oliveira.html (+ imovel1.html: redirecionamento)
+│   ├── casa-condominio-vila-oliveira-3-suites.html (+ imovel2.html: redirecionamento)
+│   └── casa-real-park-vila-oliveira.html (+ imovel3.html: redirecionamento)
 ├── index.html
 └── js
     ├── analytics.js
