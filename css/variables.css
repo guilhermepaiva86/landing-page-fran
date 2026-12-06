@@ -25,11 +25,20 @@
 
   --font-titles:
     "Mango Dream Medium",
+    "Mango Dream",
+    "Inter",
     sans-serif;
 
   --font-base:
     "Inter",
+    -apple-system,
+    BlinkMacSystemFont,
     sans-serif;
+
+  /* Aliases para compatibilidade entre stylesheets */
+  --font-title: var(--font-titles);
+  --font-text: var(--font-base);
+  --font-body: var(--font-base);
 
   /* Espaçamentos */
 

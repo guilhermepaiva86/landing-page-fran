@@ -143,6 +143,7 @@ body {
 .hero-image img {
   width: 400px;
   max-width: 100%;
+  height: auto;
   aspect-ratio: 1 / 1;
   object-fit: cover;
   border-radius: 50%;
@@ -172,8 +173,12 @@ body {
   transition: background-color 0.2s ease, transform 0.1s ease;
 }
 
-.hero-actions a i {
+.hero-actions a i,
+.hero-actions a svg {
   font-size: 1.15rem;
+  width: 1.15rem;
+  height: 1.15rem;
+  flex-shrink: 0;
   color: inherit;
 }
 
@@ -360,7 +365,7 @@ body {
    SEÇÃO DIFERENCIAIS / VALORES
 =================================== */
 .secao-diferenciais {
-  padding: var(--space-md, 4rem) 1.5rem;
+  padding: var(--space-md, 4rem) 1.5rem 1.5rem 1.5rem;
   background-color: var(--color-off-white, #ede8df);
   color: var(--color-marrom-terroso, #352118);
 }
@@ -383,7 +388,7 @@ body {
 }
 
 .diferenciais-titulo {
-  font-family: var(--font-titles, serif);
+  font-family: var(--font-titles, 'Inter', sans-serif);
   font-size: 2.5rem;
   color: var(--color-verde-profundo, #2c3d26);
   margin-bottom: 1rem;
@@ -436,7 +441,7 @@ body {
 }
 
 .card-diferencial h3 {
-  font-family: var(--font-title, serif);
+  font-family: var(--font-titles, 'Inter', sans-serif);
   font-size: 1.25rem;
   color: var(--color-verde-profundo, #2c3d26);
   margin-bottom: 0.75rem;
@@ -464,7 +469,10 @@ body {
 }
 
 .btn-diferencial {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
   background-color: var(--color-verde-profundo, #2c3d26);
   color: var(--color-off-white, #ede8df);
   font-family: var(--font-text, 'Inter', sans-serif);
@@ -484,8 +492,11 @@ body {
    SEÇÃO IMÓVEIS EM DESTAQUE (CARROSSEL)
 =================================== */
 .imovel-galeria-section {
-  padding: 3.5rem 0 2rem 0;
+  padding: 2rem 1.5rem var(--space-md, 4rem) 1.5rem;
   width: 100%;
+  box-sizing: border-box;
+  background-color: var(--color-off-white, #ede8df);
+  color: var(--color-marrom-terroso, #352118);
 }
 
 .galeria-cabecalho {
@@ -495,7 +506,7 @@ body {
 }
 
 .galeria-cabecalho .secao-titulo {
-  font-family: var(--font-titles, serif);
+  font-family: var(--font-titles, 'Inter', sans-serif);
   font-size: 2.2rem;
   color: var(--color-verde-profundo, #2c3d26);
   margin-bottom: 0.5rem;
@@ -641,7 +652,7 @@ body {
 }
 
 .destaque-busca-texto {
-  font-family: var(--font-titles, serif);
+  font-family: var(--font-titles, 'Inter', sans-serif);
   font-size: 1.35rem;
   color: var(--color-verde-profundo, #2c3d26);
   margin-bottom: 1.25rem;
@@ -693,7 +704,7 @@ body {
 }
 
 .depoimentos-titulo {
-  font-family: var(--font-titles, serif);
+  font-family: var(--font-titles, 'Inter', sans-serif);
   font-size: 2.2rem;
   color: var(--color-verde-profundo, #2c3d26);
   margin-bottom: 0.75rem;
@@ -726,7 +737,7 @@ body {
 }
 
 .depoimento-aspas {
-  font-family: var(--font-title, serif);
+  font-family: var(--font-titles, 'Inter', sans-serif);
   font-size: 4rem;
   line-height: 1;
   color: var(--color-verde-profundo, #2c3d26);
@@ -779,7 +790,7 @@ body {
 }
 
 .form-chamada h3 {
-  font-family: var(--font-title, serif);
+  font-family: var(--font-titles, 'Inter', sans-serif);
   font-size: 1.5rem;
   color: var(--color-verde-profundo, #2c3d26);
   margin-bottom: 0.5rem;

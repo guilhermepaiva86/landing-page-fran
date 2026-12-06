@@ -104,12 +104,19 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // 4. Sincroniza o texto da badge com o nome do arquivo fonte da imagem
+    // 4. Sincroniza o texto da badge com data-label ou nome do arquivo fonte
     const itensCarrossel = document.querySelectorAll('#carouselTrack .galeria-item');
     itensCarrossel.forEach(item => {
+        const badge = item.querySelector('.galeria-badge');
+        const label = item.getAttribute('data-label');
+
+        if (badge && label && label.trim()) {
+            badge.textContent = label.trim();
+            return;
+        }
+
         const img = item.querySelector('img');
         const video = item.querySelector('video');
-        const badge = item.querySelector('.galeria-badge');
 
         const origem =
             item.getAttribute('data-video') ||

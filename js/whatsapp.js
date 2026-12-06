@@ -50,10 +50,11 @@ document.addEventListener("DOMContentLoaded", () => {
   botoesWhatsApp.forEach((botao) => {
     botao.addEventListener("click", () => {
       // Dispara evento para o Google Analytics se estiver ativo
+      // (generate_lead é o evento recomendado do GA4 para contatos)
       if (typeof gtag === "function") {
-        gtag("event", "click", {
-          event_category: "Contato",
-          event_label: "Clique no Botao WhatsApp"
+        gtag("event", "generate_lead", {
+          lead_source: "whatsapp",
+          link_text: (botao.getAttribute("aria-label") || botao.textContent).trim()
         });
       }
 

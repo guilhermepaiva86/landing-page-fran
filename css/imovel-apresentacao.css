@@ -104,7 +104,7 @@ body {
 }
 
 .imovel-titulo {
-    font-family: var(--font-title, 'Playfair Display', serif);
+    font-family: var(--font-titles, 'Inter', sans-serif);
     font-size: 2rem;
     color: var(--color-verde-profundo, #2c3d26);
     font-weight: 600;
@@ -301,7 +301,7 @@ body {
 }
 
 .numero-valor {
-    font-family: var(--font-title, 'Playfair Display', serif);
+    font-family: var(--font-titles, 'Inter', sans-serif);
     font-size: 1.5rem;
     color: var(--color-verde-profundo, #2c3d26);
     display: block;
@@ -328,7 +328,7 @@ body {
 }
 
 .card-descricao h2 {
-    font-family: var(--font-title, 'Playfair Display', serif);
+    font-family: var(--font-titles, 'Inter', sans-serif);
     color: var(--color-verde-profundo, #2c3d26);
     font-size: 1.4rem;
     margin-bottom: 0.8rem;
@@ -351,7 +351,7 @@ body {
 }
 
 .secao-titulo {
-    font-family: var(--font-title, 'Playfair Display', serif);
+    font-family: var(--font-titles, 'Inter', sans-serif);
     font-size: 1.4rem;
     color: var(--color-verde-profundo, #2c3d26);
     margin-bottom: 1rem;
@@ -470,7 +470,7 @@ body {
 }
 
 .financeiro-preco {
-    font-family: var(--font-title, 'Playfair Display', serif);
+    font-family: var(--font-titles, 'Inter', sans-serif);
     font-size: 2.1rem;
     color: #ffffff;
     margin: 0.25rem 0;
