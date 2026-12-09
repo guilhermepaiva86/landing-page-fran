@@ -1,6 +1,6 @@
 /**
  * Lógica da Página de Apresentação de Imóvel
- * Fran Soluções Imobiliárias
+ * Fran Pereira Corretora
  */
 
 document.addEventListener('DOMContentLoaded', () => {

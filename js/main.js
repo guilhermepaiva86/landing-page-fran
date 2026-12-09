@@ -1,6 +1,6 @@
 /**
  * Lógica da Landing Page
- * Fran Soluções Imobiliárias
+ * Fran Pereira Corretora
  */
 
 document.addEventListener('DOMContentLoaded', () => {

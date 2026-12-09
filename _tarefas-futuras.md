@@ -5,7 +5,7 @@ Arquivos com `_` no início não são publicados pelo GitHub Pages.
 
 ## No código
 
-- [ ] **Nome único da marca.** As páginas de imóveis ainda usam "Fran Soluções Imobiliárias" (alt do logo no cabeçalho e comentários), enquanto a home, o rodapé e o JSON-LD usam "Fran Pereira Corretora". Escolher um nome e aplicar em todo o site e nos perfis externos.
+- [x] **Nome único da marca.** Padronizado como "Fran Pereira Corretora" em todo o site; CNPJ removido do site (08/12/2026).
 - [ ] **Imagem de compartilhamento da home em 1200×630.** Hoje é `logo-secundaria-vinho.png` (1080×1350, vertical), que aparece cortada nos cards grandes do WhatsApp e das redes.
 - [ ] **Largura e altura nas fotos.** O carrossel da home e as galerias dos imóveis não declaram `width`/`height`, o que faz a página "pular" ao carregar (CLS). Testar no navegador: foi uma mudança desse tipo que deixou a foto da Fran elíptica.
 - [ ] **A Fran como pessoa no JSON-LD.** Adicionar um `Person` (Fran Pereira, corretora, CRECI 307546) ligado ao `RealEstateAgent`, para reforçar autoridade (E-E-A-T).
