@@ -1,4 +1,4 @@
-# Tarefas futuras — SEO e posicionamento em IA
+# Tarefas futuras — site Fran Pereira Corretora
 
 Levantadas em 06/12/2026, depois da publicação das melhorias de SEO, GA4 e URLs descritivas.
 Arquivos com `_` no início não são publicados pelo GitHub Pages.
@@ -10,11 +10,20 @@ Arquivos com `_` no início não são publicados pelo GitHub Pages.
 - [x] **Imagem de compartilhamento da home em 1200×630.** `compartilhamento-home.jpg`: logo off-white sobre fundo vinho (09/12/2026).
 - [ ] **Largura e altura nas fotos.** O carrossel da home e as galerias dos imóveis não declaram `width`/`height`, o que faz a página "pular" ao carregar (CLS). Testar no navegador: foi uma mudança desse tipo que deixou a foto da Fran elíptica.
 - [ ] **A Fran como pessoa no JSON-LD.** Adicionar um `Person` (Fran Pereira, corretora, CRECI 307546) ligado ao `RealEstateAgent`, para reforçar autoridade (E-E-A-T).
-- [ ] **Fonte Mango Dream Medium.** Adicionar o arquivo `.woff2` em `assets/fonts/` com `@font-face`; hoje os títulos aparecem em Inter (fallback).
 - [ ] **Vídeos.** Comprimir `imovel1/tour-condominio.mp4` (3,7 MB) e `imovel3/tour.mp4` (6,2 MB).
 - [ ] **Fotos sem uso.** Avaliar `imovel2/` (`10`, `11`, `3`, `5`, `6`, `Escritorio`) e `imovel3/` (`11`, `12`, `3`, `Closet`): usar na galeria ou apagar.
 - [ ] **Depoimentos reais.** Publicar depoimentos em texto (nome ou iniciais e contexto) na seção hoje comentada no `index.html`.
-- [ ] **Conteúdo local (opcional).** 2 ou 3 textos informativos, por exemplo "Condomínios fechados em Mogi das Cruzes: o que avaliar antes de comprar".
+
+## Novas funcionalidades
+
+- [ ] **Área logada (restrita à equipe).**
+  - **CRM:** cadastro e acompanhamento de clientes e contatos (leads do WhatsApp, interesses, histórico de atendimento).
+  - **Cadastro de imóveis:** criar e editar imóveis por formulário, gerando as páginas públicas (fotos, valores, dados estruturados, sitemap e `llms.txt`) sem editar HTML à mão.
+  - **Dados do proprietário na página do imóvel:** visíveis somente para quem estiver logado.
+  - Pontos de atenção para o planejamento:
+    - O site hoje é estático no GitHub Pages e o repositório é público: login e dados exigem um backend com autenticação e banco de dados (ex.: Supabase ou Firebase), e nenhum dado de cliente ou proprietário pode ficar no HTML, no JavaScript público ou no repositório.
+    - LGPD: dados pessoais de proprietários e clientes precisam de controle de acesso, finalidade definida e forma de exclusão.
+    - A área logada não deve ser indexada (`noindex` e bloqueio no `robots.txt`).
 
 ## Fora do código
 
