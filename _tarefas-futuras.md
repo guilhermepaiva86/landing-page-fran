@@ -17,8 +17,10 @@ Arquivos com `_` no início não são publicados pelo GitHub Pages.
 
 ## Fora do código
 
-- [ ] **Google Search Console.** Adicionar `https://franpereiracorretora.com.br/`, verificar a propriedade (pelo DNS ou pela meta tag, que pode ser colocada no site) e enviar `sitemap.xml`. Depois, pedir a reindexação das 3 páginas novas dos imóveis.
-- [ ] **GA4.** Marcar o evento `generate_lead` como **evento-chave** (Administrador → Eventos) para medir os contatos pelo WhatsApp.
+- [x] **Google Search Console.** Propriedade verificada, `sitemap.xml` enviado e indexação solicitada para a home e as 3 páginas novas dos imóveis (08/12/2026).
+- [x] **GA4.** Search Console vinculado ao GA4 e `generate_lead` marcado como **evento-chave** (08/12/2026).
+- [ ] **Acompanhar a indexação (até ~29/12/2026).** No relatório **Páginas**, as 4 páginas devem estar "Indexadas" e os endereços antigos (`imovel1/2/3.html`) como "Excluída pela tag 'noindex'". Em **Desempenho**, observar as primeiras buscas e, em **Melhorias**, conferir se Breadcrumbs está sem erros.
+- [ ] **Acesso da Fran.** No Search Console (Configurações → Usuários e permissões) e no GA4, adicionar a conta Google da Fran como proprietária/administradora.
 - [ ] **Redirecionamento 301.** `franpereiraimoveis.com.br` hoje redireciona com 302 (temporário). Trocar para 301 no painel do registro do domínio.
 - [ ] **Google Perfil da Empresa.** Criar ou otimizar com categoria "Corretor de imóveis", área de atendimento Mogi das Cruzes, telefone, link do site e fotos reais.
 - [ ] **Avaliações no Google.** Pedir avaliações a clientes atendidos; elas pesam no Google Maps e nas respostas das IAs.
