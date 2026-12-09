@@ -7,7 +7,7 @@ Arquivos com `_` no início não são publicados pelo GitHub Pages.
 
 - [x] **Nome único da marca.** Padronizado como "Fran Pereira Corretora" em todo o site; CNPJ removido do site (08/12/2026).
 - [ ] **Trocar o e-mail de contato.** O atual lembra a razão social; quando o novo e-mail estiver definido, substituir no rodapé das 4 páginas, no JSON-LD da home e no `llms.txt` (e nos perfis externos).
-- [ ] **Imagem de compartilhamento da home em 1200×630.** Hoje é `logo-secundaria-vinho.png` (1080×1350, vertical), que aparece cortada nos cards grandes do WhatsApp e das redes.
+- [x] **Imagem de compartilhamento da home em 1200×630.** `compartilhamento-home.jpg`: logo off-white sobre fundo vinho (09/12/2026).
 - [ ] **Largura e altura nas fotos.** O carrossel da home e as galerias dos imóveis não declaram `width`/`height`, o que faz a página "pular" ao carregar (CLS). Testar no navegador: foi uma mudança desse tipo que deixou a foto da Fran elíptica.
 - [ ] **A Fran como pessoa no JSON-LD.** Adicionar um `Person` (Fran Pereira, corretora, CRECI 307546) ligado ao `RealEstateAgent`, para reforçar autoridade (E-E-A-T).
 - [ ] **Fonte Mango Dream Medium.** Adicionar o arquivo `.woff2` em `assets/fonts/` com `@font-face`; hoje os títulos aparecem em Inter (fallback).
