@@ -8,7 +8,7 @@ Arquivos com `_` no início não são publicados pelo GitHub Pages.
 - [x] **Nome único da marca.** Padronizado como "Fran Pereira Corretora" em todo o site; CNPJ removido do site (08/12/2026).
 - [ ] **Trocar o e-mail de contato (iniciada em 16/12/2026).** O atual lembra a razão social; quando o novo e-mail estiver definido, substituir no rodapé das 4 páginas, no JSON-LD da home e no `llms.txt` (e nos perfis externos).
 - [x] **Imagem de compartilhamento da home em 1200×630.** `compartilhamento-home.jpg`: logo off-white sobre fundo vinho (09/12/2026).
-- [ ] **Largura e altura nas imagens (proposta em 16/12/2026).** As fotos do carrossel e das galerias não causam "pulo" (o cartão já reserva o espaço com `aspect-ratio`). Faltam `width`/`height` no logo do cabeçalho e no logo do rodapé das 3 páginas de imóveis. Testar no navegador: foi uma mudança desse tipo que deixou a foto da Fran elíptica.
+- [x] **Largura e altura nas imagens.** As fotos do carrossel e das galerias não causam "pulo" (o cartão já reserva o espaço com `aspect-ratio`); `width`/`height` incluídos nos logos do cabeçalho e do rodapé das 3 páginas de imóveis, conferidos no navegador (16/12/2026).
 - [x] **A Fran como pessoa no JSON-LD.** `Person` (Fran Pereira, corretora de imóveis, credencial CRECI 307546) ligado ao `RealEstateAgent` como fundadora (16/12/2026).
 - [x] **Vídeos.** Recomprimidos em H.264 com início rápido: `imovel1/tour-condominio.mp4` 3,7 → 1,4 MB e `imovel3/tour.mp4` 6,4 → 3,3 MB (16/12/2026).
 - [x] **Fotos sem uso.** Apagadas de `imovel2/` (`10`, `11`, `3`, `5`, `6`, `Escritorio`) e `imovel3/` (`11`, `12`, `3`, `Closet`) (16/12/2026).
