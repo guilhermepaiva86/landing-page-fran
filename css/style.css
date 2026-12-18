@@ -69,6 +69,18 @@ nav a:hover {
   border-color: var(--color-accent);
 }
 
+/* Equipe logada (menus CRM e Cadastro de imóveis, ver js/sessao.js): até
+   1100px não cabe tudo numa linha, então saem os atalhos internos da página */
+.equipe-logada nav a {
+  white-space: nowrap;
+}
+
+@media (max-width: 1100px) {
+  .equipe-logada nav .nav-salto {
+    display: none;
+  }
+}
+
 body {
   padding-top: 70px;
 }
@@ -921,6 +933,18 @@ body {
   font-size: 0.8rem;
   color: var(--color-fendy);
   margin: 0;
+}
+
+/* Link discreto "Entrar" / "Sair" da área restrita (ver js/sessao.js) */
+.link-acesso {
+  color: inherit;
+  text-decoration: none;
+}
+
+.link-acesso:hover,
+.link-acesso:focus-visible {
+  color: var(--color-white);
+  text-decoration: underline;
 }
 
 @media (min-width: 768px) {

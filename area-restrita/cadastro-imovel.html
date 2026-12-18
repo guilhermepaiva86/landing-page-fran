@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cadastrar imóvel | Área restrita - Fran Pereira Corretora</title>
+    <!-- Área restrita: não deve ser indexada nem seguida por buscadores -->
+    <meta name="robots" content="noindex, nofollow">
+
+    <!-- Fontes do Manual de Marca: Mango Dream Medium (fallback Inter) + Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Favicon padrão para navegadores -->
+    <link rel="icon" type="image/png" href="../assets/images/favicon.png">
+
+    <!-- Estilos: mesma base das páginas de imóveis + formulário de cadastro -->
+    <link rel="stylesheet" href="../css/variables.css">
+    <link rel="stylesheet" href="../css/imovel-apresentacao.css">
+    <link rel="stylesheet" href="../css/cadastro-imovel.css">
+    <link rel="stylesheet" href="../css/area-restrita.css">
+</head>
+<body data-sessao="restrita">
+
+    <!-- Cabeçalho Fixo (Identidade Fran Pereira Corretora - Sem Menu) -->
+    <header class="header-imovel">
+        <div class="header-container">
+            <a href="../index.html" class="header-logo">
+                <img src="../assets/images/logo-offwhite.png" alt="Fran Pereira Corretora - página inicial" class="logo-img" width="1080" height="687">
+            </a>
+            <a href="../index.html" class="btn-header-home">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M19 12H5"></path>
+                    <path d="M12 19l-7-7 7-7"></path>
+                </svg>
+                <span>Voltar ao Início</span>
+            </a>
+        </div>
+    </header>
+
+    <!-- Mostrado até a sessão ser confirmada (ver js/sessao.js) -->
+    <div class="container">
+        <div id="avisoAcesso" class="aviso-acesso" role="status">Verificando acesso…</div>
+    </div>
+
+    <main class="main-content">
+        <!-- Título -->
+        <section class="imovel-hero">
+            <div class="container">
+                <span class="imovel-tagline">Área restrita</span>
+                <h1 class="imovel-titulo">Cadastrar imóvel</h1>
+                <p class="cadastro-intro">
+                    Preencha os dados do imóvel. Por enquanto, o cadastro fica salvo apenas neste navegador.
+                    Campos com <span class="obrigatorio" aria-hidden="true">*</span> são obrigatórios.
+                </p>
+            </div>
+        </section>
+
+        <section class="cadastro-section">
+            <div class="container">
+
+                <!-- Avisos gerais (resumo de erros e confirmação) -->
+                <div id="resumoErros" class="form-alerta form-alerta--erro" role="alert" tabindex="-1" hidden></div>
+                <div id="avisoSucesso" class="form-alerta form-alerta--sucesso" role="status" tabindex="-1" hidden></div>
+
+                <form id="formCadastro" class="form-cadastro" novalidate>
+
+                    <!-- 1. IDENTIFICAÇÃO -->
+                    <fieldset class="card-descricao form-bloco">
+                        <legend>Identificação</legend>
+                        <div class="form-grid">
+                            <div class="form-grupo">
+                                <label for="codigo">Código de referência <span class="obrigatorio" aria-hidden="true">*</span></label>
+                                <input type="text" id="codigo" name="codigo" maxlength="20" autocomplete="off" placeholder="Ex.: FP-004" aria-describedby="codigo-dica" required data-msg-obrigatorio="Informe o código de referência.">
+                                <p class="campo-dica" id="codigo-dica">Se o código já existir, o cadastro será substituído.</p>
+                            </div>
+
+                            <div class="form-grupo">
+                                <label for="tipo">Tipo <span class="obrigatorio" aria-hidden="true">*</span></label>
+                                <select id="tipo" name="tipo" required data-msg-obrigatorio="Selecione o tipo do imóvel.">
+                                    <option value="">Selecione</option>
+                                    <option value="casa">Casa</option>
+                                    <option value="apartamento">Apartamento</option>
+                                    <option value="terreno">Terreno</option>
+                                    <option value="sala-comercial">Sala comercial</option>
+                                </select>
+                            </div>
+
+                            <fieldset class="form-grupo form-grupo--inteiro" id="grupoFinalidade">
+                                <legend class="rotulo-grupo">Finalidade <span class="obrigatorio" aria-hidden="true">*</span></legend>
+                                <div class="opcoes-radio">
+                                    <label class="opcao-radio">
+                                        <input type="radio" name="finalidade" id="finalidadeVenda" value="venda" required>
+                                        Venda
+                                    </label>
+                                    <label class="opcao-radio">
+                                        <input type="radio" name="finalidade" id="finalidadeAluguel" value="aluguel">
+                                        Aluguel
+                                    </label>
+                                </div>
+                            </fieldset>
+
+                            <div class="form-grupo form-grupo--inteiro">
+                                <label for="titulo">Título do anúncio <span class="obrigatorio" aria-hidden="true">*</span></label>
+                                <input type="text" id="titulo" name="titulo" maxlength="90" placeholder="Ex.: Casa no Real Park Vila Oliveira" required data-msg-obrigatorio="Informe o título do anúncio.">
+                            </div>
+
+                            <div class="form-grupo form-grupo--inteiro">
+                                <label for="localizacao">Localização exibida na página</label>
+                                <input type="text" id="localizacao" name="localizacao" maxlength="90" placeholder="Ex.: Vila Oliveira, Mogi das Cruzes - SP" aria-describedby="localizacao-dica">
+                                <p class="campo-dica" id="localizacao-dica">Se ficar em branco, usamos o bairro e a cidade do endereço. O endereço completo não é exibido.</p>
+                            </div>
+                        </div>
+                    </fieldset>
+
+                    <!-- 2. VALORES -->
+                    <fieldset class="card-descricao form-bloco">
+                        <legend>Valores</legend>
+                        <div class="form-grid">
+                            <div class="form-grupo form-grupo--inteiro">
+                                <label for="preco"><span id="precoRotulo">Preço</span> <span class="obrigatorio" aria-hidden="true">*</span></label>
+                                <input type="text" id="preco" name="preco" inputmode="decimal" autocomplete="off" placeholder="R$ 0" required data-msg-obrigatorio="Informe o preço do imóvel.">
+                            </div>
+
+                            <div class="form-grupo">
+                                <label for="condominio">Condomínio (mensal)</label>
+                                <input type="text" id="condominio" name="condominio" inputmode="decimal" autocomplete="off" placeholder="R$ 0">
+                            </div>
+
+                            <div class="form-grupo">
+                                <label for="iptu">IPTU (mensal)</label>
+                                <input type="text" id="iptu" name="iptu" inputmode="decimal" autocomplete="off" placeholder="R$ 0">
+                            </div>
+
+                            <p class="valor-m2 form-grupo--inteiro">
+                                Valor por m² <span id="valorM2Base">(sobre a área construída)</span>:
+                                <strong id="valorM2">—</strong>
+                            </p>
+                        </div>
+                    </fieldset>
+
+                    <!-- 3. ENDEREÇO -->
+                    <fieldset class="card-descricao form-bloco">
+                        <legend>Endereço</legend>
+                        <div class="form-grid">
+                            <div class="form-grupo">
+                                <label for="cep">CEP <span class="obrigatorio" aria-hidden="true">*</span></label>
+                                <input type="text" id="cep" name="cep" inputmode="numeric" autocomplete="postal-code" placeholder="00000-000" maxlength="9" aria-describedby="cep-status" required data-msg-obrigatorio="Informe o CEP.">
+                                <p class="campo-dica" id="cep-status" role="status" aria-live="polite">Ao digitar o CEP, buscamos a rua, o bairro e a cidade.</p>
+                            </div>
+
+                            <div class="form-grupo">
+                                <label for="numero">Número <span class="obrigatorio" aria-hidden="true">*</span></label>
+                                <input type="text" id="numero" name="numero" maxlength="10" autocomplete="off" placeholder="Ex.: 120 ou s/n" required data-msg-obrigatorio="Informe o número (ou s/n).">
+                            </div>
+
+                            <div class="form-grupo form-grupo--inteiro">
+                                <label for="rua">Rua <span class="obrigatorio" aria-hidden="true">*</span></label>
+                                <input type="text" id="rua" name="rua" maxlength="120" autocomplete="address-line1" required data-msg-obrigatorio="Informe a rua.">
+                            </div>
+
+                            <div class="form-grupo">
+                                <label for="bairro">Bairro <span class="obrigatorio" aria-hidden="true">*</span></label>
+                                <input type="text" id="bairro" name="bairro" maxlength="80" required data-msg-obrigatorio="Informe o bairro.">
+                            </div>
+
+                            <div class="form-grupo">
+                                <label for="cidade">Cidade <span class="obrigatorio" aria-hidden="true">*</span></label>
+                                <input type="text" id="cidade" name="cidade" maxlength="80" autocomplete="address-level2" value="Mogi das Cruzes" required data-msg-obrigatorio="Informe a cidade.">
+                            </div>
+
+                            <input type="hidden" id="uf" name="uf" value="SP">
+                        </div>
+                    </fieldset>
+
+                    <!-- 4. CARACTERÍSTICAS -->
+                    <fieldset class="card-descricao form-bloco">
+                        <legend>Características</legend>
+                        <div class="form-grid">
+                            <div class="form-grupo" data-tipos="casa apartamento sala-comercial">
+                                <label for="areaConstruida">Área construída (m²) <span class="obrigatorio" aria-hidden="true">*</span></label>
+                                <input type="text" id="areaConstruida" name="areaConstruida" inputmode="decimal" autocomplete="off" placeholder="Ex.: 250" required data-msg-obrigatorio="Informe a área construída.">
+                            </div>
+
+                            <div class="form-grupo">
+                                <label for="areaTotal">Área total (m²) <span class="obrigatorio" id="areaTotalObrigatorio" aria-hidden="true" hidden>*</span></label>
+                                <input type="text" id="areaTotal" name="areaTotal" inputmode="decimal" autocomplete="off" placeholder="Ex.: 300" data-msg-obrigatorio="Informe a área total do terreno.">
+                            </div>
+
+                            <div class="form-grupo" data-tipos="casa terreno">
+                                <label for="dimensoes">Dimensões do terreno</label>
+                                <input type="text" id="dimensoes" name="dimensoes" maxlength="20" autocomplete="off" placeholder="Ex.: 12x25 m">
+                            </div>
+
+                            <div class="form-grupo" data-tipos="casa apartamento">
+                                <label for="quartos">Quartos</label>
+                                <input type="text" id="quartos" name="quartos" inputmode="numeric" maxlength="2" autocomplete="off">
+                            </div>
+
+                            <div class="form-grupo" data-tipos="casa apartamento">
+                                <label for="suites">Suítes</label>
+                                <input type="text" id="suites" name="suites" inputmode="numeric" maxlength="2" autocomplete="off">
+                            </div>
+
+                            <div class="form-grupo" data-tipos="casa apartamento sala-comercial">
+                                <label for="banheiros">Banheiros</label>
+                                <input type="text" id="banheiros" name="banheiros" inputmode="numeric" maxlength="2" autocomplete="off" aria-describedby="banheiros-dica">
+                                <p class="campo-dica" id="banheiros-dica">Inclua suítes e lavabos.</p>
+                            </div>
+
+                            <div class="form-grupo" data-tipos="casa apartamento sala-comercial">
+                                <label for="vagas">Vagas</label>
+                                <input type="text" id="vagas" name="vagas" inputmode="numeric" maxlength="2" autocomplete="off">
+                            </div>
+
+                            <div class="form-grupo" data-tipos="casa apartamento sala-comercial">
+                                <label for="vagasCobertas">Vagas cobertas</label>
+                                <input type="text" id="vagasCobertas" name="vagasCobertas" inputmode="numeric" maxlength="2" autocomplete="off">
+                            </div>
+
+                            <div class="form-grupo" data-tipos="casa sala-comercial">
+                                <label for="pavimentos">Pavimentos</label>
+                                <input type="text" id="pavimentos" name="pavimentos" inputmode="numeric" maxlength="2" autocomplete="off">
+                            </div>
+
+                            <div class="form-grupo" data-tipos="casa sala-comercial">
+                                <label for="pavimentosObs">Observação dos pavimentos</label>
+                                <input type="text" id="pavimentosObs" name="pavimentosObs" maxlength="30" autocomplete="off" placeholder="Ex.: 2 + Sótão">
+                            </div>
+                        </div>
+                    </fieldset>
+
+                    <!-- 5. DESCRIÇÃO E DIFERENCIAIS -->
+                    <fieldset class="card-descricao form-bloco">
+                        <legend>Descrição e diferenciais</legend>
+                        <div class="form-grupo">
+                            <label for="descricao">Sobre este imóvel <span class="obrigatorio" aria-hidden="true">*</span></label>
+                            <textarea id="descricao" name="descricao" rows="6" maxlength="3000" aria-describedby="descricao-dica" required data-msg-obrigatorio="Escreva a descrição do imóvel."></textarea>
+                            <p class="campo-dica" id="descricao-dica">Mínimo de 30 caracteres. Separe os parágrafos com uma linha em branco.</p>
+                        </div>
+
+                        <div class="form-grupo">
+                            <span class="rotulo-grupo" id="diferenciaisRotulo">Diferenciais do imóvel</span>
+                            <ul class="lista-dinamica" id="listaDiferenciais" aria-labelledby="diferenciaisRotulo"></ul>
+                            <button type="button" class="btn-adicionar" id="btnAddDiferencial">+ Adicionar diferencial</button>
+                        </div>
+                    </fieldset>
+
+                    <!-- 6. REGIÃO -->
+                    <fieldset class="card-descricao form-bloco">
+                        <legend>Região</legend>
+                        <div class="form-grupo">
+                            <span class="rotulo-grupo" id="entornoRotulo">Facilidades no entorno</span>
+                            <ul class="lista-dinamica" id="listaEntorno" aria-labelledby="entornoRotulo"></ul>
+                            <button type="button" class="btn-adicionar" id="btnAddEntorno">+ Adicionar local</button>
+                        </div>
+
+                        <div class="form-grupo">
+                            <label for="mapaUrl">Mapa da região (link de incorporação do Google Maps)</label>
+                            <input type="url" id="mapaUrl" name="mapaUrl" autocomplete="off" placeholder="https://www.google.com/maps/embed?pb=..." aria-describedby="mapaUrl-dica">
+                            <p class="campo-dica" id="mapaUrl-dica">No Google Maps: Compartilhar → Incorporar um mapa → copie só o endereço que está em src="...". Use a região, sem o pino exato do imóvel.</p>
+                        </div>
+                    </fieldset>
+
+                    <!-- 7. FOTOS E VÍDEO -->
+                    <fieldset class="card-descricao form-bloco">
+                        <legend>Fotos e vídeo</legend>
+                        <div class="form-grupo" id="grupoFotos">
+                            <label for="fotos">Fotos <span class="obrigatorio" aria-hidden="true">*</span></label>
+                            <input type="file" id="fotos" name="fotos" accept="image/*" multiple aria-required="true" aria-describedby="fotos-dica fotos-status">
+                            <p class="campo-dica" id="fotos-dica">Até 10 fotos. Elas são reduzidas automaticamente para caber no navegador. A foto de capa aparece primeiro na galeria.</p>
+                            <p class="campo-dica" id="fotos-status" role="status" aria-live="polite"></p>
+                        </div>
+
+                        <ul class="fotos-grid" id="listaFotos" aria-label="Fotos adicionadas"></ul>
+
+                        <div class="form-grupo">
+                            <label for="videoUrl">Vídeo do tour (endereço)</label>
+                            <input type="text" id="videoUrl" name="videoUrl" autocomplete="off" placeholder="Ex.: ../assets/images/imovel3/tour.mp4" aria-describedby="videoUrl-dica">
+                            <p class="campo-dica" id="videoUrl-dica">Opcional. O envio do arquivo de vídeo virá com o banco de dados.</p>
+                        </div>
+                    </fieldset>
+
+                    <!-- 8. AÇÕES -->
+                    <div class="form-acoes">
+                        <button type="submit" class="btn-enviar-depoimento">Salvar imóvel</button>
+                        <button type="button" class="btn-secundario" id="btnLimpar">Limpar formulário</button>
+                    </div>
+                </form>
+            </div>
+        </section>
+    </main>
+
+    <!-- Rodapé Institucional da Marca -->
+    <footer id="rodape">
+        <div class="container rodape-conteudo">
+            <div class="rodape-logo">
+                <img src="../assets/images/fp_offwhite.png" alt="Fran Pereira Corretora" width="1080" height="1350" loading="lazy" decoding="async">
+            </div>
+
+            <div class="rodape-contato">
+                <h3>Contato</h3>
+                <ul>
+                    <li><a href="https://wa.me/5511993966779" target="_blank" rel="noopener noreferrer">WhatsApp: (11) 99396-6779</a></li>
+                    <li><a href="https://instagram.com/franpereira.corretora" target="_blank" rel="noopener noreferrer">Instagram: @franpereira.corretora</a></li>
+                    <li><a href="mailto:farpservicosimobiliarios@gmail.com">Email: farpservicosimobiliarios@gmail.com</a></li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="rodape-creditos">
+            <p>&copy; 2026 Fran Pereira Corretora. Todos os direitos reservados. CRECI: 307546 · <a href="entrar.html" class="link-acesso" data-acesso>Entrar</a></p>
+        </div>
+    </footer>
+
+    <script src="../js/sessao.js"></script>
+    <script src="../js/cadastro-imovel.js"></script>
+</body>
+</html>

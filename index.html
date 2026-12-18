@@ -146,7 +146,7 @@
     </script>
 </head>
 
-<body>
+<body data-sessao="publica">
     <!-- CABEÇALHO -->
     <header>
         <div class="header-container">
@@ -157,9 +157,12 @@
             <img src="assets/images/logo-offwhite.png" alt="Fran Pereira Corretora" width="1080" height="687" decoding="async">
 
             <nav>
-                <a href="#sobre">Sobre</a>
-                <a href="#diferenciais">Missão</a>
+                <a href="#sobre" class="nav-salto">Sobre</a>
+                <a href="#diferenciais" class="nav-salto">Missão</a>
                 <a href="#imoveis-destaque">Destaques</a>
+                <!-- Só para a equipe logada (ver js/sessao.js) -->
+                <a href="area-restrita/crm.html" data-equipe hidden>CRM</a>
+                <a href="area-restrita/cadastro-imovel.html" data-equipe hidden>Cadastro de imóveis</a>
             </nav>
         </div>
     </header>
@@ -406,7 +409,7 @@
         </div>
         
         <div class="rodape-creditos">
-            <p>&copy; 2026 Fran Pereira Corretora. Todos os direitos reservados. CRECI: 307546</p>
+            <p>&copy; 2026 Fran Pereira Corretora. Todos os direitos reservados. CRECI: 307546 · <a href="area-restrita/entrar.html" class="link-acesso" data-acesso>Entrar</a></p>
         </div>
     </footer>
 
@@ -414,5 +417,6 @@
     <script src="./js/analytics.js"></script>
     <script src="./js/whatsapp.js"></script>
     <script src="./js/main.js"></script>
+    <script src="./js/sessao.js"></script>
 </body>
 </html>

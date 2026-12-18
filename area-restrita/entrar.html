@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Entrar | Área restrita - Fran Pereira Corretora</title>
+    <!-- Área restrita: não deve ser indexada nem seguida por buscadores -->
+    <meta name="robots" content="noindex, nofollow">
+
+    <!-- Fontes do Manual de Marca: Mango Dream Medium (fallback Inter) + Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Favicon padrão para navegadores -->
+    <link rel="icon" type="image/png" href="../assets/images/favicon.png">
+
+    <!-- Estilos: mesma base das páginas de imóveis + campos do cadastro -->
+    <link rel="stylesheet" href="../css/variables.css">
+    <link rel="stylesheet" href="../css/imovel-apresentacao.css">
+    <link rel="stylesheet" href="../css/cadastro-imovel.css">
+    <link rel="stylesheet" href="../css/area-restrita.css">
+</head>
+<body data-sessao="login">
+
+    <!-- Cabeçalho Fixo (Identidade Fran Pereira Corretora - Sem Menu) -->
+    <header class="header-imovel">
+        <div class="header-container">
+            <a href="../index.html" class="header-logo">
+                <img src="../assets/images/logo-offwhite.png" alt="Fran Pereira Corretora - página inicial" class="logo-img" width="1080" height="687">
+            </a>
+            <a href="../index.html" class="btn-header-home">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M19 12H5"></path>
+                    <path d="M12 19l-7-7 7-7"></path>
+                </svg>
+                <span>Voltar ao Início</span>
+            </a>
+        </div>
+    </header>
+
+    <main class="main-content">
+        <section class="imovel-hero">
+            <div class="container">
+                <span class="imovel-tagline">Área restrita</span>
+                <h1 class="imovel-titulo">Entrar</h1>
+            </div>
+        </section>
+
+        <section class="login-section">
+            <div class="container">
+                <div class="login-cartao">
+                    <form id="formEntrar" class="form-cadastro" novalidate>
+                        <div id="alertaLogin" class="form-alerta form-alerta--erro" role="alert" tabindex="-1" hidden></div>
+
+                        <div class="form-grupo">
+                            <label for="email">E-mail</label>
+                            <input type="email" id="email" name="email" autocomplete="username" inputmode="email" autocapitalize="none" spellcheck="false" required>
+                        </div>
+
+                        <div class="form-grupo">
+                            <label for="senha">Senha</label>
+                            <input type="password" id="senha" name="senha" autocomplete="current-password" required>
+                        </div>
+
+                        <button type="submit" id="btnEntrar" class="btn-enviar-depoimento">Entrar</button>
+                    </form>
+
+                    <p class="login-ajuda">Esqueceu a senha? Fale com o administrador do site.</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Rodapé Institucional da Marca -->
+    <footer id="rodape">
+        <div class="container rodape-conteudo">
+            <div class="rodape-logo">
+                <img src="../assets/images/fp_offwhite.png" alt="Fran Pereira Corretora" width="1080" height="1350" loading="lazy" decoding="async">
+            </div>
+
+            <div class="rodape-contato">
+                <h3>Contato</h3>
+                <ul>
+                    <li><a href="https://wa.me/5511993966779" target="_blank" rel="noopener noreferrer">WhatsApp: (11) 99396-6779</a></li>
+                    <li><a href="https://instagram.com/franpereira.corretora" target="_blank" rel="noopener noreferrer">Instagram: @franpereira.corretora</a></li>
+                    <li><a href="mailto:farpservicosimobiliarios@gmail.com">Email: farpservicosimobiliarios@gmail.com</a></li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="rodape-creditos">
+            <p>&copy; 2026 Fran Pereira Corretora. Todos os direitos reservados. CRECI: 307546</p>
+        </div>
+    </footer>
+
+    <script src="../js/sessao.js"></script>
+    <script src="../js/entrar.js"></script>
+</body>
+</html>
