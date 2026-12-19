@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Página-modelo: o conteúdo vem do banco (js/imovel-detalhe.js), pelo slug em ?i= -->
+    <title>Imóvel em Mogi das Cruzes | Fran Pereira Corretora</title>
+    <meta name="description" content="Imóvel à venda em Mogi das Cruzes - SP, apresentado por Fran Pereira Corretora (CRECI 307546).">
+    <meta name="robots" content="index, follow">
+
+    <!-- Open Graph / WhatsApp Preview (genérico: a prévia não executa JavaScript) -->
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="pt_BR">
+    <meta property="og:site_name" content="Fran Pereira Corretora">
+    <meta property="og:title" content="Imóveis em Mogi das Cruzes | Fran Pereira Corretora">
+    <meta property="og:description" content="Conheça os imóveis selecionados pela Fran Pereira, corretora em Mogi das Cruzes - SP.">
+    <meta property="og:image" content="https://franpereiracorretora.com.br/assets/images/compartilhamento-home.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+
+    <!-- Fontes do Manual de Marca: Mango Dream Medium (fallback Inter) + Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Favicon padrão para navegadores -->
+    <link rel="icon" type="image/png" href="../assets/images/favicon.png">
+
+    <!-- Estilos do Imóvel -->
+    <link rel="stylesheet" href="../css/variables.css">
+    <link rel="stylesheet" href="../css/imovel-apresentacao.css">
+</head>
+<body data-sessao="publica" data-imovel-dinamico>
+
+    <!-- Cabeçalho Fixo (Identidade Fran Pereira Corretora - Sem Menu) -->
+    <header class="header-imovel">
+        <div class="header-container">
+            <a href="../index.html" class="header-logo">
+                <img src="../assets/images/logo-offwhite.png" alt="Fran Pereira Corretora" class="logo-img" width="1080" height="687" decoding="async">
+            </a>
+            <a href="../index.html" class="btn-header-home" title="Voltar à Página Inicial">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M19 12H5"></path>
+                    <path d="M12 19l-7-7 7-7"></path>
+                </svg>
+                <span>Voltar ao Início</span>
+            </a>
+        </div>
+    </header>
+
+    <main class="main-content">
+        <!-- Título e Endereço -->
+        <section class="imovel-hero">
+            <div class="container">
+                <p id="avisoPrevia" class="aviso-previa" hidden></p>
+                <span class="imovel-tagline">Apresentação Exclusiva</span>
+                <h1 class="imovel-titulo" id="imovelTitulo">Carregando imóvel…</h1>
+                <p class="imovel-endereco" id="imovelEndereco" hidden>
+                    <svg class="icon-location" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                        <circle cx="12" cy="10" r="3"></circle>
+                    </svg>
+                    <span id="imovelLocalizacao"></span>
+                </p>
+                <p id="imovelNaoEncontrado" class="imovel-nao-encontrado" hidden>
+                    Este imóvel não está mais disponível. <a href="../index.html#imoveis-destaque">Veja os imóveis em destaque</a> ou fale com a Fran pelo WhatsApp.
+                </p>
+            </div>
+        </section>
+
+        <div id="conteudoImovel" hidden>
+            <!-- Galeria em Formato de Carrossel -->
+            <section class="imovel-galeria-section">
+                <div class="container">
+                    <div class="galeria-cabecalho">
+                        <h2 class="secao-titulo">Galeria de Fotos</h2>
+                        <span class="galeria-instrucao">Deslize para ver mais ou toque para ampliar</span>
+                    </div>
+                </div>
+
+                <div class="carousel-wrapper">
+                    <button class="carousel-btn prev" id="prevBtn" aria-label="Foto anterior">&#10094;</button>
+                    <button class="carousel-btn next" id="nextBtn" aria-label="Próxima foto">&#10095;</button>
+                    <div class="galeria-carousel-track" id="carouselTrack"></div>
+                </div>
+            </section>
+
+            <!-- Números Principais em Destaque -->
+            <section class="imovel-numeros-section" id="secaoNumeros" hidden>
+                <div class="container">
+                    <div class="numeros-grid" id="numerosGrid"></div>
+                </div>
+            </section>
+
+            <!-- Descrição -->
+            <section class="imovel-descricao-section">
+                <div class="container">
+                    <div class="card-descricao" id="cardDescricao">
+                        <h2>Sobre este imóvel</h2>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Diferenciais do Imóvel -->
+            <section class="imovel-diferenciais-section" id="secaoDiferenciais" hidden>
+                <div class="container">
+                    <h2 class="secao-titulo">Diferenciais do Imóvel</h2>
+                    <ul class="diferenciais-lista" id="listaDiferenciais"></ul>
+                </div>
+            </section>
+
+            <!-- Mapa da Região -->
+            <section class="imovel-mapa-section" id="secaoMapa" hidden>
+                <div class="container">
+                    <h2 class="secao-titulo">Localização da Região</h2>
+                    <p class="secao-subtitulo" id="mapaSubtitulo"></p>
+                    <div class="mapa-wrapper" id="mapaWrapper"></div>
+                </div>
+            </section>
+
+            <!-- Facilidades no Entorno -->
+            <section class="imovel-localizacao-section" id="secaoEntorno" hidden>
+                <div class="container">
+                    <h2 class="secao-titulo">Facilidades no Entorno</h2>
+                    <div class="distancias-grid" id="distanciasGrid"></div>
+                </div>
+            </section>
+
+            <!-- Cartão Financeiro & Investimento -->
+            <section class="imovel-financeiro-section">
+                <div class="container">
+                    <div class="card-financeiro" id="cardFinanceiro">
+                        <div class="financeiro-header">
+                            <span class="financeiro-tag">Valores & Investimento</span>
+                            <h2 class="financeiro-preco" id="exibeValor"></h2>
+                            <div class="financeiro-m2" id="linhaM2" hidden>
+                                Valor por m²: <strong id="exibeMetroQuadrado"></strong>
+                            </div>
+                        </div>
+                        <div class="financeiro-detalhes" id="financeiroDetalhes"></div>
+                        <a href="https://wa.me/5511993966779" target="_blank" rel="noopener noreferrer" class="btn-financeiro-wa" id="btnVisita">
+                            Agendar Visita com a Fran
+                        </a>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Rodapé Institucional da Marca -->
+    <footer id="rodape">
+        <div class="container rodape-conteudo">
+            <div class="rodape-logo">
+                <img src="../assets/images/fp_offwhite.png" alt="Fran Pereira Corretora" width="1080" height="1350" loading="lazy" decoding="async">
+            </div>
+
+            <div class="rodape-contato">
+                <h3>Contato</h3>
+                <ul>
+                    <li><a href="https://wa.me/5511993966779" target="_blank" rel="noopener noreferrer">WhatsApp: (11) 99396-6779</a></li>
+                    <li><a href="https://instagram.com/franpereira.corretora" target="_blank" rel="noopener noreferrer">Instagram: @franpereira.corretora</a></li>
+                    <li><a href="mailto:farpservicosimobiliarios@gmail.com">Email: farpservicosimobiliarios@gmail.com</a></li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="rodape-creditos">
+            <p>&copy; 2026 Fran Pereira Corretora. Todos os direitos reservados. CRECI: 307546</p>
+        </div>
+    </footer>
+
+    <!-- Modal para Ampliação das Fotos da Galeria -->
+    <div class="lightbox-modal" id="lightboxModal">
+        <span class="lightbox-fechar" id="lightboxFechar">&times;</span>
+        <img src="" alt="Imagem Ampliada" id="lightboxImg">
+    </div>
+
+    <!-- Botão Flutuante do WhatsApp -->
+    <a href="https://wa.me/5511993966779" class="wa-float" id="waFlutuante" target="_blank" rel="noopener noreferrer" aria-label="Contato no WhatsApp">
+        <svg viewBox="0 0 32 32" width="28" height="28" fill="#FFFFFF">
+            <path d="M16 2a13.9 13.9 0 0 0-12 21l-1.9 6.9 7.1-1.8A13.9 13.9 0 1 0 16 2zm8.1 19.4c-.3.9-1.8 1.7-2.5 1.8-.7.1-1.6.2-5.2-1.3-4.3-1.8-7.1-6.1-7.3-6.4-.2-.3-1.7-2.3-1.7-4.4s1.1-3.1 1.5-3.5c.4-.4.8-.5 1.1-.5h.8c.3 0 .6 0 .9.7.3.7 1.1 2.7 1.2 2.8.1.2.1.4 0 .6-.1.2-.2.4-.4.6-.2.2-.4.4-.6.6-.2.2-.4.4-.2.8.5.8 2.2 3.5 4.6 4.6.4.2.8.2 1.1-.1.3-.3.8-1 1.1-1.3.3-.4.6-.3 1-.2.4.1 2.5 1.2 2.9 1.4.4.2.7.3.8.5.1.3 0 1.6-.3 2.5z"/>
+        </svg>
+    </a>
+
+    <script src="../js/analytics.js"></script>
+    <script src="../js/whatsapp.js"></script>
+    <script src="../js/imovel-apresentacao.js"></script>
+    <script src="../js/sessao.js"></script>
+    <script src="../js/imovel-detalhe.js"></script>
+    <script src="../js/proprietario.js"></script>
+</body>
+</html>

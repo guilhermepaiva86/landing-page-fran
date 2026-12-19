@@ -675,3 +675,119 @@ body {
         grid-template-columns: repeat(4, 1fr);
     }
 }
+/* ==========================================================================
+   CARTÃO DO PROPRIETÁRIO (só para a equipe logada, ver js/proprietario.js)
+   ========================================================================== */
+.proprietario-section {
+    padding: 0 0 1.25rem 0;
+}
+
+.cartao-proprietario {
+    background-color: #ffffff;
+    border-left: 4px solid var(--color-wine, #3d1515);
+    border-radius: 12px;
+    padding: 1.25rem 1.5rem;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    color: var(--color-primary-dark, #352118);
+    font-size: 0.95rem;
+    line-height: 1.5;
+}
+
+.proprietario-cabecalho {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.25rem 1rem;
+    margin-bottom: 0.75rem;
+}
+
+.proprietario-cabecalho h2 {
+    font-family: var(--font-titles, 'Inter', sans-serif);
+    font-size: 1.2rem;
+    color: var(--color-wine, #3d1515);
+}
+
+.proprietario-aviso {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--color-wine, #3d1515);
+}
+
+.proprietario-dados {
+    display: grid;
+    gap: 0.5rem;
+}
+
+.proprietario-linha {
+    display: grid;
+    grid-template-columns: 7.5rem 1fr;
+    gap: 0.75rem;
+}
+
+.proprietario-linha dt {
+    font-weight: 600;
+}
+
+.proprietario-linha dd {
+    margin: 0;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.proprietario-obs {
+    white-space: pre-line;
+}
+
+.cartao-proprietario a {
+    color: var(--color-primary, #2c3d26);
+    font-weight: 600;
+}
+
+.proprietario-vazio {
+    font-style: italic;
+}
+
+.proprietario-rodape {
+    margin-top: 0.75rem;
+    font-size: 0.85rem;
+}
+
+@media (max-width: 520px) {
+    .proprietario-linha {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+}
+
+/* ==========================================================================
+   PÁGINA-MODELO (imoveis/detalhe.html, conteúdo vindo do banco)
+   ========================================================================== */
+/* O atributo hidden precisa vencer os display:flex/grid das seções */
+[hidden] {
+    display: none !important;
+}
+
+.aviso-previa {
+    margin-bottom: 1rem;
+    padding: 0.75rem 1rem;
+    border-left: 4px solid var(--color-wine, #3d1515);
+    border-radius: 8px;
+    background-color: #ffffff;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--color-wine, #3d1515);
+}
+
+.imovel-nao-encontrado {
+    margin-top: 0.75rem;
+    font-size: 0.95rem;
+    line-height: 1.6;
+}
+
+.imovel-nao-encontrado a {
+    color: var(--color-verde-profundo, #2c3d26);
+    font-weight: 600;
+}

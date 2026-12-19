@@ -217,6 +217,16 @@
     else if (modo === 'restrita') pronto = protegerPagina();
     else pronto = Promise.resolve(null);
 
-    // API para os scripts das páginas (entrar.js e, na fase 3, o cadastro)
-    window.FranSessao = { obterCliente, verificar, sair, pronto };
+    // Endereço público de um arquivo do bucket (fotos e vídeos dos imóveis)
+    const BUCKET = 'corretora-imoveis';
+    function urlArquivo(caminho) {
+        const partes = String(caminho).split('/').map(encodeURIComponent).join('/');
+        return `${SUPABASE_URL}/storage/v1/object/public/${BUCKET}/${partes}`;
+    }
+
+    // API para os scripts das páginas (login, cadastro, lista, proprietário...)
+    window.FranSessao = {
+        obterCliente, verificar, sair, pronto, urlArquivo,
+        config: { url: SUPABASE_URL, chave: SUPABASE_CHAVE, bucket: BUCKET }
+    };
 })();

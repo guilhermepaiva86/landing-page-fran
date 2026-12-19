@@ -489,3 +489,64 @@
 .form-alerta--erro h2::before {
     content: "⚠ ";
 }
+
+/* ===================================
+   CADASTRO NO BANCO (fase 3)
+=================================== */
+a.btn-secundario {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+}
+
+.link-voltar-lista {
+    display: inline-block;
+    margin-top: 0.5rem;
+    color: var(--color-primary, #2c3d26);
+    font-weight: 600;
+}
+
+.cadastro-carregando {
+    padding: 1rem 0;
+    font-size: 0.95rem;
+    color: var(--color-primary-dark, #352118);
+}
+
+.form-alerta--info {
+    border-left: 4px solid var(--color-primary, #2c3d26);
+    color: var(--color-primary-dark, #352118);
+}
+
+/* Bloco do proprietário: borda vinho, como o cartão nas páginas dos imóveis */
+.form-bloco--privado {
+    border-left-color: var(--color-wine, #3d1515);
+}
+
+.form-bloco--privado > legend {
+    color: var(--color-wine, #3d1515);
+}
+
+.bloco-aviso {
+    clear: both;
+    margin-bottom: 1rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--color-wine, #3d1515);
+}
+
+#statusSalvar:empty {
+    display: none;
+}
+
+#statusSalvar {
+    margin-bottom: 0.75rem;
+    font-weight: 600;
+}
+
+/* Ao abrir com #blocoProprietario, o título não fica sob o cabeçalho fixo */
+.form-bloco {
+    scroll-margin-top: 100px;
+}

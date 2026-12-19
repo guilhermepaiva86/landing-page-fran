@@ -49,10 +49,10 @@
         <section class="imovel-hero">
             <div class="container">
                 <span class="imovel-tagline">Área restrita</span>
-                <h1 class="imovel-titulo">Cadastrar imóvel</h1>
+                <h1 class="imovel-titulo" id="tituloPagina">Cadastrar imóvel</h1>
                 <p class="cadastro-intro">
-                    Preencha os dados do imóvel. Por enquanto, o cadastro fica salvo apenas neste navegador.
-                    Campos com <span class="obrigatorio" aria-hidden="true">*</span> são obrigatórios.
+                    Preencha os dados do imóvel. Campos com <span class="obrigatorio" aria-hidden="true">*</span> são obrigatórios.
+                    <a href="imoveis.html" class="link-voltar-lista">Voltar à lista de imóveis</a>
                 </p>
             </div>
         </section>
@@ -64,16 +64,25 @@
                 <div id="resumoErros" class="form-alerta form-alerta--erro" role="alert" tabindex="-1" hidden></div>
                 <div id="avisoSucesso" class="form-alerta form-alerta--sucesso" role="status" tabindex="-1" hidden></div>
 
-                <form id="formCadastro" class="form-cadastro" novalidate>
+                <!-- Carregando o imóvel (modo edição) -->
+                <p id="statusCarregamento" class="cadastro-carregando" role="status" hidden>Carregando o imóvel…</p>
+
+                <!-- Imóveis com página fixa (FP-001 a FP-003): só o proprietário é editado aqui -->
+                <div id="avisoPaginaFixa" class="form-alerta form-alerta--info" hidden>
+                    <h2 id="avisoPaginaFixaTitulo"></h2>
+                    <p>Este imóvel tem uma página fixa no site, editada diretamente no HTML. Aqui você altera apenas os dados do proprietário.</p>
+                </div>
+
+                <form id="formCadastro" class="form-cadastro" novalidate hidden>
 
                     <!-- 1. IDENTIFICAÇÃO -->
-                    <fieldset class="card-descricao form-bloco">
+                    <fieldset class="card-descricao form-bloco" data-anuncio>
                         <legend>Identificação</legend>
                         <div class="form-grid">
                             <div class="form-grupo">
                                 <label for="codigo">Código de referência <span class="obrigatorio" aria-hidden="true">*</span></label>
                                 <input type="text" id="codigo" name="codigo" maxlength="20" autocomplete="off" placeholder="Ex.: FP-004" aria-describedby="codigo-dica" required data-msg-obrigatorio="Informe o código de referência.">
-                                <p class="campo-dica" id="codigo-dica">Se o código já existir, o cadastro será substituído.</p>
+                                <p class="campo-dica" id="codigo-dica">Único para cada imóvel. Sugerimos o próximo número livre.</p>
                             </div>
 
                             <div class="form-grupo">
@@ -111,11 +120,27 @@
                                 <input type="text" id="localizacao" name="localizacao" maxlength="90" placeholder="Ex.: Vila Oliveira, Mogi das Cruzes - SP" aria-describedby="localizacao-dica">
                                 <p class="campo-dica" id="localizacao-dica">Se ficar em branco, usamos o bairro e a cidade do endereço. O endereço completo não é exibido.</p>
                             </div>
+
+                            <div class="form-grupo">
+                                <label for="situacao">Situação <span class="obrigatorio" aria-hidden="true">*</span></label>
+                                <select id="situacao" name="situacao" aria-describedby="situacao-dica" required data-msg-obrigatorio="Selecione a situação do imóvel.">
+                                    <option value="rascunho">Rascunho (não aparece no site)</option>
+                                    <option value="publicado">Publicado no site</option>
+                                    <option value="vendido">Vendido ou alugado (sai do site)</option>
+                                </select>
+                                <p class="campo-dica" id="situacao-dica">Imóveis publicados aparecem em "Imóveis em destaque" na página inicial.</p>
+                            </div>
+
+                            <div class="form-grupo">
+                                <label for="slug">Endereço da página (slug) <span class="obrigatorio" aria-hidden="true">*</span></label>
+                                <input type="text" id="slug" name="slug" maxlength="100" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="slug-dica" required data-msg-obrigatorio="Informe o endereço da página.">
+                                <p class="campo-dica" id="slug-dica">Gerado a partir do título. Só letras minúsculas, números e hífens. Depois da primeira publicação, não pode mais mudar.</p>
+                            </div>
                         </div>
                     </fieldset>
 
                     <!-- 2. VALORES -->
-                    <fieldset class="card-descricao form-bloco">
+                    <fieldset class="card-descricao form-bloco" data-anuncio>
                         <legend>Valores</legend>
                         <div class="form-grid">
                             <div class="form-grupo form-grupo--inteiro">
@@ -141,7 +166,7 @@
                     </fieldset>
 
                     <!-- 3. ENDEREÇO -->
-                    <fieldset class="card-descricao form-bloco">
+                    <fieldset class="card-descricao form-bloco" data-anuncio>
                         <legend>Endereço</legend>
                         <div class="form-grid">
                             <div class="form-grupo">
@@ -174,8 +199,45 @@
                         </div>
                     </fieldset>
 
-                    <!-- 4. CARACTERÍSTICAS -->
-                    <fieldset class="card-descricao form-bloco">
+                    <!-- 4. PROPRIETÁRIO (só a equipe vê) -->
+                    <fieldset class="card-descricao form-bloco form-bloco--privado" id="blocoProprietario">
+                        <legend>Proprietário</legend>
+                        <p class="bloco-aviso">Visível só para a equipe. Esses dados nunca aparecem no site.</p>
+                        <div class="form-grid">
+                            <div class="form-grupo form-grupo--inteiro">
+                                <label for="proprietarioId">Proprietário</label>
+                                <select id="proprietarioId" name="proprietarioId" aria-describedby="proprietarioId-dica">
+                                    <option value="">Novo proprietário</option>
+                                </select>
+                                <p class="campo-dica" id="proprietarioId-dica">Escolha um proprietário já cadastrado ou preencha os dados de um novo. Se os campos ficarem em branco, o imóvel fica sem proprietário.</p>
+                            </div>
+
+                            <div class="form-grupo form-grupo--inteiro">
+                                <label for="proprietarioNome">Nome <span class="obrigatorio" aria-hidden="true">*</span></label>
+                                <input type="text" id="proprietarioNome" name="proprietarioNome" maxlength="120" autocomplete="off">
+                            </div>
+
+                            <div class="form-grupo">
+                                <label for="proprietarioTelefone">WhatsApp</label>
+                                <input type="text" id="proprietarioTelefone" name="proprietarioTelefone" inputmode="tel" maxlength="15" autocomplete="off" placeholder="(11) 99999-9999">
+                            </div>
+
+                            <div class="form-grupo">
+                                <label for="proprietarioEmail">E-mail</label>
+                                <input type="email" id="proprietarioEmail" name="proprietarioEmail" maxlength="120" autocomplete="off" autocapitalize="none" spellcheck="false">
+                            </div>
+
+                            <div class="form-grupo form-grupo--inteiro">
+                                <label for="proprietarioObs">Observações</label>
+                                <textarea id="proprietarioObs" name="proprietarioObs" rows="4" maxlength="2000" aria-describedby="proprietarioObs-dica"></textarea>
+                                <p class="campo-dica" id="proprietarioObs-dica">Ex.: onde ficam as chaves, horários de visita, exclusividade, comissão.</p>
+                            </div>
+                            <p class="campo-dica form-grupo--inteiro" id="proprietarioCompartilhado" hidden>Este proprietário está ligado a mais de um imóvel: as alterações valem para todos eles.</p>
+                        </div>
+                    </fieldset>
+
+                    <!-- 5. CARACTERÍSTICAS -->
+                    <fieldset class="card-descricao form-bloco" data-anuncio>
                         <legend>Características</legend>
                         <div class="form-grid">
                             <div class="form-grupo" data-tipos="casa apartamento sala-comercial">
@@ -231,8 +293,8 @@
                         </div>
                     </fieldset>
 
-                    <!-- 5. DESCRIÇÃO E DIFERENCIAIS -->
-                    <fieldset class="card-descricao form-bloco">
+                    <!-- 6. DESCRIÇÃO E DIFERENCIAIS -->
+                    <fieldset class="card-descricao form-bloco" data-anuncio>
                         <legend>Descrição e diferenciais</legend>
                         <div class="form-grupo">
                             <label for="descricao">Sobre este imóvel <span class="obrigatorio" aria-hidden="true">*</span></label>
@@ -247,8 +309,8 @@
                         </div>
                     </fieldset>
 
-                    <!-- 6. REGIÃO -->
-                    <fieldset class="card-descricao form-bloco">
+                    <!-- 7. REGIÃO -->
+                    <fieldset class="card-descricao form-bloco" data-anuncio>
                         <legend>Região</legend>
                         <div class="form-grupo">
                             <span class="rotulo-grupo" id="entornoRotulo">Facilidades no entorno</span>
@@ -263,29 +325,32 @@
                         </div>
                     </fieldset>
 
-                    <!-- 7. FOTOS E VÍDEO -->
-                    <fieldset class="card-descricao form-bloco">
+                    <!-- 8. FOTOS E VÍDEO -->
+                    <fieldset class="card-descricao form-bloco" data-anuncio>
                         <legend>Fotos e vídeo</legend>
                         <div class="form-grupo" id="grupoFotos">
                             <label for="fotos">Fotos <span class="obrigatorio" aria-hidden="true">*</span></label>
                             <input type="file" id="fotos" name="fotos" accept="image/*" multiple aria-required="true" aria-describedby="fotos-dica fotos-status">
-                            <p class="campo-dica" id="fotos-dica">Até 10 fotos. Elas são reduzidas automaticamente para caber no navegador. A foto de capa aparece primeiro na galeria.</p>
+                            <p class="campo-dica" id="fotos-dica">Até 10 fotos. Elas são reduzidas automaticamente (no máximo 1280 px) antes do envio. A foto de capa aparece primeiro na galeria e no destaque da página inicial.</p>
                             <p class="campo-dica" id="fotos-status" role="status" aria-live="polite"></p>
                         </div>
 
                         <ul class="fotos-grid" id="listaFotos" aria-label="Fotos adicionadas"></ul>
 
                         <div class="form-grupo">
-                            <label for="videoUrl">Vídeo do tour (endereço)</label>
-                            <input type="text" id="videoUrl" name="videoUrl" autocomplete="off" placeholder="Ex.: ../assets/images/imovel3/tour.mp4" aria-describedby="videoUrl-dica">
-                            <p class="campo-dica" id="videoUrl-dica">Opcional. O envio do arquivo de vídeo virá com o banco de dados.</p>
+                            <label for="video">Vídeo do tour (MP4)</label>
+                            <input type="file" id="video" name="video" accept="video/mp4" aria-describedby="video-dica video-status">
+                            <p class="campo-dica" id="video-dica">Opcional. Arquivo MP4 de até 50 MB. Vídeos curtos e comprimidos carregam mais rápido no celular.</p>
+                            <p class="campo-dica" id="video-status" role="status" aria-live="polite"></p>
+                            <button type="button" class="btn-remover" id="btnRemoverVideo" hidden>Remover vídeo</button>
                         </div>
                     </fieldset>
 
-                    <!-- 8. AÇÕES -->
+                    <!-- 9. AÇÕES -->
+                    <p id="statusSalvar" class="campo-dica" role="status" aria-live="polite"></p>
                     <div class="form-acoes">
                         <button type="submit" class="btn-enviar-depoimento">Salvar imóvel</button>
-                        <button type="button" class="btn-secundario" id="btnLimpar">Limpar formulário</button>
+                        <a href="imoveis.html" class="btn-secundario">Cancelar</a>
                     </div>
                 </form>
             </div>

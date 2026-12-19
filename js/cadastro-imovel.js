@@ -2,15 +2,18 @@
  * Cadastro de Imóveis (área restrita)
  * Fran Pereira Corretora
  *
- * Protótipo para testes: salva os imóveis no localStorage do navegador
- * (chave "fran.imoveis"). Será substituído pelo banco de dados.
+ * Salva no Supabase (tabelas corretora_imoveis e corretora_proprietarios) e
+ * envia fotos e vídeo ao Storage (bucket corretora-imoveis, pasta <id do imóvel>).
+ * Sem ?id= na URL: novo imóvel. Com ?id=<uuid>: edição.
+ * Imóveis com página fixa (FP-001 a FP-003): só o proprietário é editado.
+ * Depende de js/sessao.js (window.FranSessao), carregado antes.
  */
 
 (() => {
     'use strict';
 
-    const CHAVE_STORAGE = 'fran.imoveis';
     const FOTOS_MAX = 10;
+    const VIDEO_MAX_MB = 50;      // limite do bucket (plano gratuito)
     const FOTO_LADO_MAX = 1280;   // px no maior lado
     const FOTO_QUALIDADE = 0.75;  // WebP (ou JPEG, se o navegador não gerar WebP)
     const DESCRICAO_MIN = 30;
@@ -94,6 +97,42 @@
 
     $('codigo').addEventListener('blur', (e) => {
         e.target.value = e.target.value.trim().toUpperCase();
+    });
+
+    // Telefone do proprietário: "(11) 99999-9999" ou "(11) 4444-4444"
+    function formatarTelefone(valor) {
+        const d = valor.replace(/\D/g, '').slice(0, 11);
+        if (!d) return '';
+        if (d.length <= 2) return `(${d}`;
+        if (d.length <= 6) return `(${d.slice(0, 2)}) ${d.slice(2)}`;
+        if (d.length <= 10) return `(${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}`;
+        return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`;
+    }
+    aplicarMascara($('proprietarioTelefone'), formatarTelefone, /\d/);
+
+    // Slug (endereço da página): gerado a partir do título até ser editado à mão;
+    // travado depois da primeira publicação (o banco também impede a mudança)
+    let slugManual = false;
+    let slugTravado = false;
+
+    function gerarSlug(texto) {
+        return texto
+            .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, '-')
+            .replace(/^-+/, '')
+            .slice(0, 100)
+            .replace(/-+$/, '');
+    }
+
+    $('titulo').addEventListener('input', () => {
+        if (slugManual || slugTravado) return;
+        $('slug').value = gerarSlug($('titulo').value);
+        revalidarSeNecessario($('slug'));
+    });
+    $('slug').addEventListener('input', () => { slugManual = true; });
+    $('slug').addEventListener('blur', (e) => {
+        if (!slugTravado) e.target.value = gerarSlug(e.target.value);
     });
 
     /* ======================================================
@@ -310,8 +349,11 @@
     const botaoSalvar = form.querySelector('button[type="submit"]');
     const listaFotos = $('listaFotos');
     const fotosStatus = $('fotos-status');
-    let fotos = []; // { id, dataUrl, legenda, alt, capa }
+    // { id, dataUrl (foto nova) ou caminho (já no Storage), legenda, alt, capa }
+    let fotos = [];
     let contadorFotos = 0;
+    // Arquivos do Storage a apagar depois de salvar (fotos removidas, vídeo trocado)
+    let arquivosRemovidos = [];
 
     function carregarImagem(url) {
         return new Promise((resolve, reject) => {
@@ -342,14 +384,10 @@
         }
     }
 
-    function tamanhoMB(caracteres) {
-        return (caracteres / 1024 / 1024).toLocaleString('pt-BR', { maximumFractionDigits: 1, minimumFractionDigits: 1 });
-    }
-
     function atualizarContadorFotos(mensagem) {
-        const total = fotos.reduce((soma, f) => soma + f.dataUrl.length, 0);
+        const novas = fotos.filter((f) => f.dataUrl).length;
         const resumo = fotos.length
-            ? `${fotos.length} de ${FOTOS_MAX} fotos, cerca de ${tamanhoMB(total)} MB.`
+            ? `${fotos.length} de ${FOTOS_MAX} fotos${novas ? ` (${novas} nova(s), enviada(s) ao salvar)` : ''}.`
             : '';
         fotosStatus.textContent = [mensagem, resumo].filter(Boolean).join(' ');
     }
@@ -446,7 +484,7 @@
             const moldura = document.createElement('div');
             moldura.className = 'foto-card-imagem';
             const img = document.createElement('img');
-            img.src = foto.dataUrl;
+            img.src = foto.dataUrl || window.FranSessao.urlArquivo(foto.caminho);
             img.alt = `Pré-visualização da foto ${numero}`;
             const badge = document.createElement('span');
             badge.className = 'galeria-badge';
@@ -496,6 +534,7 @@
     function removerFoto(id) {
         const indice = fotos.findIndex((f) => f.id === id);
         const eraCapa = fotos[indice].capa;
+        if (fotos[indice].caminho) arquivosRemovidos.push(fotos[indice].caminho);
         fotos.splice(indice, 1);
         if (eraCapa && fotos.length) fotos[0].capa = true;
 
@@ -510,6 +549,53 @@
 
     inputFotos.addEventListener('change', () => {
         if (inputFotos.files.length) processarArquivos(inputFotos.files);
+    });
+
+    /* ---------- Vídeo (MP4, enviado ao salvar) ---------- */
+
+    const inputVideo = $('video');
+    const videoStatus = $('video-status');
+    const btnRemoverVideo = $('btnRemoverVideo');
+    let videoAtual = null; // caminho no Storage (imóvel em edição)
+    let videoNovo = null;  // File escolhido agora
+
+    function atualizarVideo(mensagem) {
+        let situacao = '';
+        if (videoNovo) {
+            const mb = (videoNovo.size / 1024 / 1024).toLocaleString('pt-BR', { maximumFractionDigits: 1 });
+            situacao = `Vídeo escolhido: ${videoNovo.name} (${mb} MB). Ele será enviado ao salvar.`;
+        } else if (videoAtual) {
+            situacao = 'Este imóvel já tem um vídeo. Escolha outro arquivo para substituí-lo.';
+        }
+        videoStatus.textContent = [mensagem, situacao].filter(Boolean).join(' ');
+        btnRemoverVideo.hidden = !(videoNovo || videoAtual);
+    }
+
+    inputVideo.addEventListener('change', () => {
+        const arquivo = inputVideo.files[0];
+        if (!arquivo) return;
+        if (arquivo.type !== 'video/mp4') {
+            inputVideo.value = '';
+            atualizarVideo('Escolha um arquivo de vídeo no formato MP4.');
+        } else if (arquivo.size > VIDEO_MAX_MB * 1024 * 1024) {
+            inputVideo.value = '';
+            atualizarVideo(`O vídeo passa de ${VIDEO_MAX_MB} MB. Comprima o arquivo e tente de novo.`);
+        } else {
+            videoNovo = arquivo;
+            atualizarVideo('');
+        }
+    });
+
+    btnRemoverVideo.addEventListener('click', () => {
+        if (videoNovo) {
+            videoNovo = null;
+            inputVideo.value = '';
+        } else if (videoAtual) {
+            arquivosRemovidos.push(videoAtual);
+            videoAtual = null;
+        }
+        atualizarVideo('Vídeo removido.');
+        (btnRemoverVideo.hidden ? inputVideo : btnRemoverVideo).focus();
     });
 
     /* ======================================================
@@ -543,8 +629,17 @@
         },
         pavimentos: (v) => (lerInteiro(v) !== null ? '' : msgInteiro),
         descricao: (v) => (v.length >= DESCRICAO_MIN ? '' : `Escreva pelo menos ${DESCRICAO_MIN} caracteres (faltam ${DESCRICAO_MIN - v.length}).`),
-        mapaUrl: (v) => (v.startsWith('https://www.google.com/maps/embed') ? '' : 'Cole o link de incorporação, que começa com https://www.google.com/maps/embed.')
+        mapaUrl: (v) => (v.startsWith('https://www.google.com/maps/embed') ? '' : 'Cole o link de incorporação, que começa com https://www.google.com/maps/embed.'),
+        slug: (v) => (/^[a-z0-9]+(-[a-z0-9]+)*$/.test(v) ? '' : 'Use só letras minúsculas, números e hífens, por exemplo: casa-vila-oliveira.'),
+        proprietarioTelefone: (v) => ([10, 11].includes(v.replace(/\D/g, '').length) ? '' : 'Informe o DDD e o número, por exemplo: (11) 99999-9999.'),
+        proprietarioEmail: (v) => (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) ? '' : 'Informe um e-mail válido, por exemplo: nome@exemplo.com.')
     };
+
+    // Proprietário: o nome só é obrigatório quando há algum dado dele
+    const camposDono = ['proprietarioNome', 'proprietarioTelefone', 'proprietarioEmail', 'proprietarioObs'].map($);
+    function donoPreenchido() {
+        return $('proprietarioId').value !== '' || camposDono.some((campo) => campo.value.trim());
+    }
 
     // Elemento de erro de cada campo (criado sob demanda e ligado via aria-describedby)
     function elementoErro(campo) {
@@ -580,7 +675,8 @@
     }
 
     function mensagemDoCampo(campo) {
-        if (campo.disabled) return '';
+        // :disabled também cobre campos dentro de um fieldset desativado
+        if (campo.matches(':disabled')) return '';
 
         if (campo.type === 'radio') {
             const marcado = form.querySelector(`input[name="${campo.name}"]:checked`);
@@ -591,6 +687,9 @@
         }
 
         const valor = campo.value.trim();
+        if (campo.id === 'proprietarioNome' && !valor) {
+            return donoPreenchido() ? 'Informe o nome do proprietário.' : '';
+        }
         if (!valor) {
             return campo.required ? (campo.dataset.msgObrigatorio || 'Preencha este campo.') : '';
         }
@@ -638,6 +737,9 @@
         revalidarSeNecessario(campo);
         if (campo.id === 'quartos') revalidarSeNecessario($('suites'));
         if (campo.id === 'vagas') revalidarSeNecessario($('vagasCobertas'));
+        if (campo.id.startsWith('proprietario') && campo.id !== 'proprietarioNome') {
+            revalidarSeNecessario($('proprietarioNome'));
+        }
     });
 
     form.addEventListener('change', (e) => {
@@ -676,22 +778,24 @@
         resumoErros.hidden = false;
     }
 
+
     /* ======================================================
-       8. SALVAR NO LOCALSTORAGE
+       8. COLETA DOS DADOS DO FORMULÁRIO
     ====================================================== */
 
-    function lerImoveis() {
-        try {
-            const dados = JSON.parse(localStorage.getItem(CHAVE_STORAGE));
-            return Array.isArray(dados) ? dados : [];
-        } catch {
-            return [];
-        }
-    }
+    const sessao = window.FranSessao;
+    const BUCKET = sessao.config.bucket;
+    const statusSalvar = $('statusSalvar');
+    const idEdicao = new URLSearchParams(window.location.search).get('id');
+
+    let imovelAtual = null;   // registro em edição
+    let paginaFixa = false;   // FP-001 a FP-003: só o proprietário
+    let proprietarios = [];   // [{ id, nome, telefone, email, observacoes }]
+    let imoveisPorDono = {};  // proprietario_id -> nº de imóveis
 
     function texto(id) {
         const campo = $(id);
-        return campo.disabled ? '' : campo.value.trim();
+        return campo.matches(':disabled') ? '' : campo.value.trim();
     }
 
     function numero(id, ler) {
@@ -699,32 +803,29 @@
         return valor ? ler(valor) : null;
     }
 
-    function coletarDados() {
+    function coletarImovel() {
         const titulo = texto('titulo');
         const bairro = texto('bairro');
         const cidade = texto('cidade');
         const uf = $('uf').value.trim();
-        const agora = new Date().toISOString();
 
         return {
             codigo: texto('codigo').toUpperCase(),
+            slug: texto('slug'),
+            situacao: $('situacao').value,
+            titulo,
             tipo: texto('tipo'),
             finalidade: form.querySelector('input[name="finalidade"]:checked').value,
-            titulo,
             localizacao: texto('localizacao') || `${bairro}, ${cidade}${uf ? ' - ' + uf : ''}`,
-            valores: {
-                preco: numero('preco', lerMoeda),
-                condominio: numero('condominio', lerMoeda),
-                iptu: numero('iptu', lerMoeda)
-            },
-            endereco: {
-                cep: texto('cep'),
-                rua: texto('rua'),
-                numero: texto('numero'),
-                bairro,
-                cidade,
-                uf
-            },
+            preco: numero('preco', lerMoeda),
+            condominio: numero('condominio', lerMoeda),
+            iptu: numero('iptu', lerMoeda),
+            cep: texto('cep'),
+            rua: texto('rua'),
+            numero: texto('numero'),
+            bairro,
+            cidade,
+            uf,
             caracteristicas: {
                 areaConstruida: numero('areaConstruida', lerDecimal),
                 areaTotal: numero('areaTotal', lerDecimal),
@@ -747,20 +848,151 @@
                     local: li.querySelector('.campo-local').value.trim()
                 }))
                 .filter((item) => item.tempo || item.local),
-            mapaUrl: texto('mapaUrl') || null,
-            videoUrl: texto('videoUrl') || null,
-            // Capa sempre em primeiro, como na galeria das páginas
-            fotos: [...fotos]
-                .sort((a, b) => Number(b.capa) - Number(a.capa))
-                .map((f) => ({
-                    dataUrl: f.dataUrl,
-                    legenda: f.legenda.trim(),
-                    alt: f.alt.trim() || [f.legenda.trim(), titulo].filter(Boolean).join(' - '),
-                    capa: f.capa
-                })),
-            criadoEm: agora,
-            atualizadoEm: agora
+            mapa_url: texto('mapaUrl') || null
         };
+    }
+
+    function coletarDono() {
+        return {
+            nome: $('proprietarioNome').value.trim(),
+            telefone: $('proprietarioTelefone').value.trim() || null,
+            email: $('proprietarioEmail').value.trim().toLowerCase() || null,
+            observacoes: $('proprietarioObs').value.trim() || null
+        };
+    }
+
+    /* ======================================================
+       9. PREENCHER O FORMULÁRIO (edição)
+    ====================================================== */
+
+    // 1045.5 -> "R$ 1.045,50"
+    function moedaParaCampo(valor) {
+        if (valor === null || valor === undefined) return '';
+        return formatarMoeda(String(valor).replace('.', ','))
+            .replace(/,(\d)$/, (_, d) => `,${d}0`)
+            .replace(/,00$/, '');
+    }
+
+    function numeroParaCampo(valor) {
+        return valor === null || valor === undefined ? '' : String(valor).replace('.', ',');
+    }
+
+    function preencherLista(lista, botao, montar, itens, preencherLinha) {
+        lista.innerHTML = '';
+        (itens.length ? itens : [null]).forEach((item) => {
+            adicionarLinha(lista, botao, montar, false);
+            if (item !== null) preencherLinha(lista.lastElementChild, item);
+        });
+    }
+
+    function preencherDono(id) {
+        const dono = proprietarios.find((p) => p.id === id);
+        $('proprietarioNome').value = dono ? dono.nome : '';
+        $('proprietarioTelefone').value = dono && dono.telefone ? dono.telefone : '';
+        $('proprietarioEmail').value = dono && dono.email ? dono.email : '';
+        $('proprietarioObs').value = dono && dono.observacoes ? dono.observacoes : '';
+
+        const proprio = imovelAtual && imovelAtual.proprietario_id === id ? 1 : 0;
+        const outros = dono ? (imoveisPorDono[id] || 0) - proprio : 0;
+        $('proprietarioCompartilhado').hidden = outros < 1;
+        camposDono.forEach((campo) => revalidarSeNecessario(campo));
+    }
+
+    $('proprietarioId').addEventListener('change', () => preencherDono($('proprietarioId').value));
+
+    function preencherProprietarios() {
+        const select = $('proprietarioId');
+        proprietarios.forEach((dono) => {
+            const opcao = document.createElement('option');
+            opcao.value = dono.id;
+            opcao.textContent = dono.telefone ? `${dono.nome} · ${dono.telefone}` : dono.nome;
+            select.appendChild(opcao);
+        });
+    }
+
+    function preencherFormulario(d) {
+        document.title = `Editar ${d.codigo} | Área restrita - Fran Pereira Corretora`;
+        $('tituloPagina').textContent = `Editar imóvel ${d.codigo}`;
+
+        if (d.proprietario_id) {
+            $('proprietarioId').value = d.proprietario_id;
+            preencherDono(d.proprietario_id);
+        }
+
+        if (d.pagina_fixa) {
+            paginaFixa = true;
+            form.querySelectorAll('[data-anuncio]').forEach((bloco) => {
+                bloco.hidden = true;
+                bloco.disabled = true;
+            });
+            $('avisoPaginaFixaTitulo').textContent = `${d.codigo} · ${d.titulo}`;
+            $('avisoPaginaFixa').hidden = false;
+            botaoSalvar.textContent = 'Salvar proprietário';
+            return;
+        }
+
+        const c = d.caracteristicas || {};
+        const valores = {
+            codigo: d.codigo, tipo: d.tipo || '', titulo: d.titulo, localizacao: d.localizacao || '',
+            situacao: d.situacao, slug: d.slug,
+            preco: moedaParaCampo(d.preco), condominio: moedaParaCampo(d.condominio), iptu: moedaParaCampo(d.iptu),
+            cep: d.cep ? formatarCep(d.cep) : '', rua: d.rua || '', numero: d.numero || '',
+            bairro: d.bairro || '', cidade: d.cidade || '', uf: d.uf || 'SP',
+            areaConstruida: numeroParaCampo(c.areaConstruida), areaTotal: numeroParaCampo(c.areaTotal),
+            dimensoes: c.dimensoes || '', quartos: numeroParaCampo(c.quartos), suites: numeroParaCampo(c.suites),
+            banheiros: numeroParaCampo(c.banheiros), vagas: numeroParaCampo(c.vagas),
+            vagasCobertas: numeroParaCampo(c.vagasCobertas), pavimentos: numeroParaCampo(c.pavimentos),
+            pavimentosObs: c.pavimentosObs || '', descricao: d.descricao || '', mapaUrl: d.mapa_url || ''
+        };
+        Object.entries(valores).forEach(([id, valor]) => { $(id).value = valor; });
+
+        const radio = form.querySelector(`input[name="finalidade"][value="${d.finalidade}"]`);
+        if (radio) radio.checked = true;
+
+        slugManual = true;
+        if (d.publicado_em) {
+            slugTravado = true;
+            $('slug').readOnly = true;
+            $('slug-dica').textContent = 'O imóvel já foi publicado: o endereço da página não muda mais, para não quebrar links compartilhados.';
+        }
+
+        preencherLista(listaDiferenciais, $('btnAddDiferencial'), linhaDiferencial, d.diferenciais || [],
+            (li, texto) => { li.querySelector('.campo-diferencial').value = texto; });
+        preencherLista(listaEntorno, $('btnAddEntorno'), linhaEntorno, d.entorno || [],
+            (li, item) => {
+                li.querySelector('.campo-tempo').value = item.tempo || '';
+                li.querySelector('.campo-local').value = item.local || '';
+            });
+
+        fotos = (d.fotos || []).map((f, i) => ({
+            id: ++contadorFotos, caminho: f.caminho, legenda: f.legenda || '', alt: f.alt || '', capa: i === 0
+        }));
+        renderizarFotos();
+        atualizarContadorFotos('');
+
+        videoAtual = d.video_caminho || null;
+        atualizarVideo('');
+
+        atualizarTipo();
+        atualizarFinalidade();
+        atualizarValorM2();
+    }
+
+    // Próximo código livre: FP-004, FP-005...
+    function proximoCodigo(imoveis) {
+        const maior = imoveis.reduce((max, i) => {
+            const m = /^FP-(\d+)$/.exec(i.codigo || '');
+            return m ? Math.max(max, Number(m[1])) : max;
+        }, 0);
+        return `FP-${String(maior + 1).padStart(3, '0')}`;
+    }
+
+    /* ======================================================
+       10. SALVAR NO BANCO
+    ====================================================== */
+
+    function mostrarStatus(texto) {
+        statusSalvar.textContent = texto;
     }
 
     function mostrarAviso(elemento, titulo, textoAviso) {
@@ -774,7 +1006,127 @@
         elemento.focus();
     }
 
-    form.addEventListener('submit', (e) => {
+    async function enviarArquivo(cliente, caminho, arquivo, tipo) {
+        const { error } = await cliente.storage.from(BUCKET).upload(caminho, arquivo, {
+            contentType: tipo,
+            cacheControl: '31536000', // nomes únicos: o arquivo nunca muda
+            upsert: false
+        });
+        if (error) throw error;
+    }
+
+    async function salvar() {
+        const cliente = await sessao.obterCliente();
+        const id = imovelAtual ? imovelAtual.id : crypto.randomUUID();
+        const enviados = [];   // para desfazer se algo falhar
+        let donoCriado = null;
+
+        try {
+            // 1. Proprietário
+            let proprietarioId = null;
+            if (donoPreenchido()) {
+                const dono = coletarDono();
+                const existente = $('proprietarioId').value;
+                if (existente) {
+                    const { error } = await cliente.from('corretora_proprietarios').update(dono).eq('id', existente);
+                    if (error) throw error;
+                    proprietarioId = existente;
+                } else {
+                    const { data, error } = await cliente.from('corretora_proprietarios').insert(dono).select('id').single();
+                    if (error) throw error;
+                    donoCriado = data.id;
+                    proprietarioId = data.id;
+                }
+            }
+
+            if (paginaFixa) {
+                const { error } = await cliente.from('corretora_imoveis')
+                    .update({ proprietario_id: proprietarioId }).eq('id', id);
+                if (error) throw error;
+                return imovelAtual.codigo;
+            }
+
+            // 2. Fotos novas (a capa vai primeiro)
+            const titulo = texto('titulo');
+            const ordenadas = [...fotos].sort((a, b) => Number(b.capa) - Number(a.capa));
+            const totalNovas = ordenadas.filter((f) => f.dataUrl).length;
+            let enviadas = 0;
+            const fotosFinais = [];
+            for (const foto of ordenadas) {
+                let caminho = foto.caminho;
+                if (foto.dataUrl) {
+                    mostrarStatus(`Enviando foto ${++enviadas} de ${totalNovas}…`);
+                    const blob = await (await fetch(foto.dataUrl)).blob();
+                    const extensao = blob.type === 'image/webp' ? 'webp' : 'jpg';
+                    caminho = `${id}/${crypto.randomUUID()}.${extensao}`;
+                    await enviarArquivo(cliente, caminho, blob, blob.type);
+                    enviados.push(caminho);
+                }
+                const legenda = foto.legenda.trim();
+                fotosFinais.push({
+                    caminho,
+                    legenda,
+                    alt: foto.alt.trim() || [legenda, titulo].filter(Boolean).join(' - ')
+                });
+            }
+
+            // 3. Vídeo
+            let videoCaminho = videoAtual;
+            if (videoNovo) {
+                mostrarStatus('Enviando o vídeo… (pode levar alguns minutos)');
+                videoCaminho = `${id}/video-${crypto.randomUUID()}.mp4`;
+                await enviarArquivo(cliente, videoCaminho, videoNovo, 'video/mp4');
+                enviados.push(videoCaminho);
+            }
+
+            // 4. Registro do imóvel
+            mostrarStatus('Salvando…');
+            const registro = {
+                ...coletarImovel(),
+                fotos: fotosFinais,
+                video_caminho: videoCaminho,
+                proprietario_id: proprietarioId
+            };
+            const { error } = imovelAtual
+                ? await cliente.from('corretora_imoveis').update(registro).eq('id', id)
+                : await cliente.from('corretora_imoveis').insert({ id, ...registro });
+            if (error) throw error;
+        } catch (erro) {
+            // Desfaz o que foi enviado nesta tentativa
+            if (enviados.length) await cliente.storage.from(BUCKET).remove(enviados);
+            if (donoCriado) await cliente.from('corretora_proprietarios').delete().eq('id', donoCriado);
+            throw erro;
+        }
+
+        // 5. Apaga do Storage as fotos removidas e o vídeo substituído
+        const removidos = [...arquivosRemovidos];
+        if (videoNovo && videoAtual) removidos.push(videoAtual);
+        if (removidos.length) {
+            const { error } = await cliente.storage.from(BUCKET).remove(removidos);
+            if (error) console.warn('[Cadastro] Arquivos antigos não foram apagados:', error);
+        }
+        return texto('codigo').toUpperCase();
+    }
+
+    // Traduz o erro do banco para uma mensagem (e o campo, quando dá para saber)
+    function traduzirErro(erro) {
+        const detalhe = `${erro.message || ''} ${erro.details || ''}`;
+        if (erro.code === '23505' && detalhe.includes('codigo')) {
+            return { campo: $('codigo'), mensagem: 'Já existe um imóvel com este código.' };
+        }
+        if (erro.code === '23505' && detalhe.includes('slug')) {
+            return { campo: $('slug'), mensagem: 'Já existe um imóvel com este endereço de página. Mude o slug.' };
+        }
+        if (detalhe.includes('slug não pode mudar')) {
+            return { campo: $('slug'), mensagem: 'O endereço da página não pode mudar depois da publicação.' };
+        }
+        if (String(erro.statusCode) === '413' || /too large|maximum allowed size/i.test(detalhe)) {
+            return { campo: null, mensagem: `Um dos arquivos é grande demais (limite de ${VIDEO_MAX_MB} MB).` };
+        }
+        return { campo: null, mensagem: 'Não foi possível salvar. Confira sua conexão e tente novamente.' };
+    }
+
+    form.addEventListener('submit', async (e) => {
         e.preventDefault();
         form.dataset.enviado = 'true';
         avisoSucesso.hidden = true;
@@ -790,80 +1142,75 @@
         }
         resumoErros.hidden = true;
 
-        const imovel = coletarDados();
-        const imoveis = lerImoveis();
-        const indice = imoveis.findIndex((i) => (i.codigo || '').toUpperCase() === imovel.codigo);
-
-        if (indice >= 0) {
-            const substituir = window.confirm(`Já existe um imóvel com o código ${imovel.codigo} salvo neste navegador. Deseja substituí-lo?`);
-            if (!substituir) {
-                $('codigo').focus();
-                return;
-            }
-            imovel.criadoEm = imoveis[indice].criadoEm || imovel.criadoEm;
-            imoveis[indice] = imovel;
-        } else {
-            imoveis.push(imovel);
-        }
-
-        const json = JSON.stringify(imoveis);
+        botaoSalvar.disabled = true;
         try {
-            localStorage.setItem(CHAVE_STORAGE, json);
+            const codigo = await salvar();
+            window.location.href = `imoveis.html?salvo=${encodeURIComponent(codigo)}`;
         } catch (erro) {
-            console.error('[Cadastro] Falha ao salvar no localStorage:', erro);
-            resumoErros.innerHTML = '';
-            mostrarAviso(
-                resumoErros,
-                'Não foi possível salvar',
-                'O espaço do navegador para testes acabou. Remova algumas fotos ou apague os imóveis de teste (chave "fran.imoveis" no armazenamento do navegador) e tente de novo.'
-            );
-            return;
+            console.error('[Cadastro] Falha ao salvar:', erro);
+            const { campo, mensagem } = traduzirErro(erro);
+            if (campo) mostrarErro(campo, mensagem);
+            mostrarAviso(resumoErros, 'Não foi possível salvar', mensagem);
+            botaoSalvar.disabled = false;
+            mostrarStatus('');
         }
-
-        console.log('[Cadastro] Imóvel salvo:', imovel);
-        console.log(`[Cadastro] Total no localStorage ("${CHAVE_STORAGE}"):`, imoveis.length);
-
-        limparFormulario();
-        mostrarAviso(
-            avisoSucesso,
-            `Imóvel ${imovel.codigo} salvo`,
-            `O cadastro ficou salvo neste navegador. Imóveis salvos: ${imoveis.length}, usando cerca de ${tamanhoMB(json.length)} MB do espaço disponível (aprox. 5 MB).`
-        );
     });
 
     /* ======================================================
-       9. LIMPAR FORMULÁRIO
+       INÍCIO: espera o login ser confirmado e carrega os dados
     ====================================================== */
 
-    function limparFormulario() {
-        form.reset();
-        $('uf').value = 'SP'; // campo oculto não volta ao padrão com reset()
-        delete form.dataset.enviado;
-        fotos = [];
-        renderizarFotos();
-        atualizarContadorFotos('');
+    async function iniciar() {
         iniciarListas();
-        form.querySelectorAll('.campo-erro').forEach((erro) => { erro.hidden = true; erro.textContent = ''; });
-        form.querySelectorAll('[aria-invalid]').forEach((campo) => campo.removeAttribute('aria-invalid'));
-        resumoErros.hidden = true;
-        ultimoCepBuscado = '';
-        cepStatus.textContent = cepStatusPadrao;
         atualizarTipo();
         atualizarFinalidade();
+
+        const resultado = await sessao.pronto;
+        if (!resultado || resultado.estado !== 'equipe') return;
+
+        const statusCarregamento = $('statusCarregamento');
+        statusCarregamento.hidden = false;
+
+        try {
+            const cliente = await sessao.obterCliente();
+            const [donos, imoveis] = await Promise.all([
+                cliente.from('corretora_proprietarios').select('id, nome, telefone, email, observacoes').order('nome'),
+                cliente.from('corretora_imoveis').select('codigo, proprietario_id')
+            ]);
+            if (donos.error) throw donos.error;
+            if (imoveis.error) throw imoveis.error;
+
+            proprietarios = donos.data;
+            imoveisPorDono = {};
+            imoveis.data.forEach((i) => {
+                if (i.proprietario_id) imoveisPorDono[i.proprietario_id] = (imoveisPorDono[i.proprietario_id] || 0) + 1;
+            });
+            preencherProprietarios();
+
+            if (idEdicao) {
+                const { data, error } = await cliente.from('corretora_imoveis').select('*').eq('id', idEdicao).maybeSingle();
+                if (error) throw error;
+                if (!data) {
+                    statusCarregamento.textContent = 'Imóvel não encontrado. Ele pode ter sido excluído.';
+                    return;
+                }
+                imovelAtual = data;
+                preencherFormulario(data);
+            } else {
+                $('codigo').value = proximoCodigo(imoveis.data);
+            }
+
+            statusCarregamento.hidden = true;
+            form.hidden = false;
+            if (window.location.hash) {
+                const alvo = document.querySelector(window.location.hash);
+                if (alvo) alvo.scrollIntoView();
+            }
+        } catch (erro) {
+            console.error('[Cadastro] Falha ao carregar:', erro);
+            statusCarregamento.textContent = 'Não foi possível carregar os dados. Confira sua conexão e recarregue a página.';
+        }
     }
 
-    $('btnLimpar').addEventListener('click', () => {
-        if (window.confirm('Deseja apagar todos os dados preenchidos neste formulário?')) {
-            limparFormulario();
-            avisoSucesso.hidden = true;
-            $('codigo').focus();
-        }
-    });
-
-    /* ======================================================
-       INÍCIO
-    ====================================================== */
-    iniciarListas();
-    atualizarTipo();
-    atualizarFinalidade();
+    iniciar();
 })();

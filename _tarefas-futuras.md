@@ -19,16 +19,13 @@ Arquivos com `_` no início não são publicados pelo GitHub Pages.
 - [ ] **Área logada (restrita à equipe).** Backend no Supabase, no mesmo projeto do leitor-faturas: tudo da corretora usa o prefixo `corretora_` (SQL em `supabase/`). Login com e-mail e senha; usuários criados no painel (Authentication → Users) e liberados na tabela `corretora_equipe`.
   - [x] **Fase 0 — Equipe e Supabase** (17/12/2026): `supabase/01-equipe.sql` rodado, usuário da Fran criado, cadastro público desligado.
   - [x] **Fase 1 — Login e menus** (17/12/2026): link discreto "Entrar"/"Sair" no rodapé, `area-restrita/entrar.html`, menus CRM e Cadastro de imóveis na home para a equipe logada (`js/sessao.js`); páginas da área restrita protegidas.
-  - [ ] **Fase 2 — Proprietários:** tabelas `corretora_imoveis` e `corretora_proprietarios`, cartão do proprietário nas páginas dos imóveis (nome, WhatsApp, e-mail, observações).
-  - [ ] **Fase 3 — Cadastro de imóveis no banco:** listar, editar e excluir; fotos e vídeo no Storage.
+  - [x] **Fase 2 — Proprietários** (18/12/2026): `supabase/02-imoveis-proprietarios.sql` rodado, com FP-001 a FP-003 como páginas fixas; cartão do proprietário (nome, WhatsApp, e-mail, observações) nas páginas dos imóveis, só para a equipe (`js/proprietario.js`).
+  - [x] **Fase 3 — Cadastro de imóveis no banco** (18/12/2026): `supabase/03-storage.sql` rodado; lista em `area-restrita/imoveis.html` (editar, ver, excluir); formulário com bloco do proprietário (sem CPF/RG), situação (rascunho/publicado/vendido), slug, fotos e vídeo no Storage; imóveis publicados na página-modelo `imoveis/detalhe.html?i=<slug>` e em "Imóveis em destaque" (`js/destaques.js`). O `localStorage` do protótipo foi descartado.
+  - [ ] **Páginas fixas geradas a partir do banco.** A página-modelo é montada no navegador: a prévia no WhatsApp/Instagram mostra a imagem e o título genéricos do site, e o Google lê com menos força. Gerar um HTML fixo por imóvel publicado (ex.: GitHub Action acionada ao salvar), com Open Graph, dados estruturados, `sitemap.xml` e `llms.txt`.
+  - [ ] **Tela de proprietários.** Listar, editar e excluir proprietários (LGPD: forma de exclusão dos dados pessoais); hoje só dá para editar pelo cadastro do imóvel.
   - **CRM (página "em construção"; fica para depois da fase 3):** cadastro e acompanhamento de clientes e contatos (leads do WhatsApp, interesses, histórico de atendimento).
-  - **Cadastro de imóveis (iniciada em 16/12/2026):** criar e editar imóveis por formulário, gerando as páginas públicas (fotos, valores, dados estruturados, sitemap e `llms.txt`) sem editar HTML à mão.
-    - [x] Protótipo do formulário, hoje em `area-restrita/cadastro-imovel.html` (exige login), salvando no `localStorage` do navegador (chave `fran.imoveis`) para testes.
-    - [ ] **Mostrar o imóvel cadastrado em "Imóveis em destaque" (home), para testes.** Ler os imóveis salvos e incluí-los no carrossel, com a foto de capa e o título no selo. Como o `localStorage` só existe no navegador onde o cadastro foi feito, o teste vale apenas localmente; a versão definitiva virá do banco de dados.
-    - [ ] Trocar o `localStorage` pelo banco de dados (com envio das fotos e do vídeo) e permitir editar e excluir imóveis.
-  - **Dados do proprietário na página do imóvel:** visíveis somente para quem estiver logado.
   - Pontos de atenção para o planejamento:
-    - O site hoje é estático no GitHub Pages e o repositório é público: login e dados exigem um backend com autenticação e banco de dados (ex.: Supabase ou Firebase), e nenhum dado de cliente ou proprietário pode ficar no HTML, no JavaScript público ou no repositório.
+    - O repositório é público: nenhum dado de cliente ou proprietário pode ficar no HTML, no JavaScript público ou no repositório.
     - LGPD: dados pessoais de proprietários e clientes precisam de controle de acesso, finalidade definida e forma de exclusão.
     - A área logada não deve ser indexada: `noindex` nas páginas, fora do `sitemap.xml` e sem GA4. Não bloquear no `robots.txt`, senão o Google não lê o `noindex`.
 

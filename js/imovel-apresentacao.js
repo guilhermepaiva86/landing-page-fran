@@ -3,7 +3,10 @@
  * Fran Pereira Corretora
  */
 
-document.addEventListener('DOMContentLoaded', () => {
+// Páginas fixas: inicia ao carregar. Página-modelo (imoveis/detalhe.html, com
+// data-imovel-dinamico no <body>): js/imovel-detalhe.js chama
+// window.iniciarApresentacaoImovel() depois de montar o conteúdo.
+function iniciarApresentacaoImovel() {
     // 1. Cálculo Dinâmico do Valor por Metro Quadrado (R$/m²)
     const cardFinanceiro = document.getElementById('cardFinanceiro');
     
@@ -135,4 +138,10 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
+}
+
+window.iniciarApresentacaoImovel = iniciarApresentacaoImovel;
+
+document.addEventListener('DOMContentLoaded', () => {
+    if (!document.body.hasAttribute('data-imovel-dinamico')) iniciarApresentacaoImovel();
 });

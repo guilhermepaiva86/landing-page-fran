@@ -102,3 +102,132 @@ body[data-sessao="restrita"]:not(.acesso-liberado) main {
     color: var(--color-primary, #2c3d26);
     font-weight: 600;
 }
+
+/* ===================================
+   LISTA DE IMÓVEIS
+=================================== */
+.btn-novo-imovel {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: auto;
+    margin-top: 0.75rem;
+    text-decoration: none;
+}
+
+.lista-section {
+    padding: 0.5rem 0 3rem 0;
+}
+
+.lista-imoveis {
+    list-style: none;
+    display: grid;
+    gap: 1rem;
+}
+
+.imovel-item {
+    display: grid;
+    grid-template-columns: 1fr;
+    overflow: hidden;
+    border-radius: 12px;
+    background-color: #ffffff;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+@media (min-width: 600px) {
+    .imovel-item {
+        grid-template-columns: 200px 1fr;
+    }
+
+}
+
+.imovel-item-capa {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    aspect-ratio: 4 / 3;
+    background-color: var(--color-gray-200, #efe7dc);
+}
+
+.imovel-item-capa img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+@media (min-width: 600px) {
+    .imovel-item-capa {
+        aspect-ratio: auto;
+        min-height: 150px;
+    }
+}
+
+.imovel-item-sem-foto {
+    font-size: 0.85rem;
+    color: var(--color-primary-dark, #352118);
+}
+
+.imovel-item-info {
+    padding: 1rem 1.25rem 1.25rem;
+    color: var(--color-primary-dark, #352118);
+}
+
+.imovel-item-topo {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.8rem;
+}
+
+.imovel-item-codigo {
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+.selo-situacao {
+    padding: 0.15rem 0.6rem;
+    border-radius: 20px;
+    font-weight: 600;
+    border: 1px solid currentColor;
+}
+
+.selo-situacao--publicado {
+    color: var(--color-primary, #2c3d26);
+}
+
+.selo-situacao--rascunho {
+    color: var(--color-primary-dark, #352118);
+    border-style: dashed;
+}
+
+.selo-situacao--vendido,
+.selo-situacao--fixa {
+    color: var(--color-wine, #3d1515);
+}
+
+.imovel-item-titulo {
+    margin: 0.4rem 0 0.25rem;
+    font-family: var(--font-titles, 'Inter', sans-serif);
+    font-size: 1.2rem;
+    color: var(--color-primary, #2c3d26);
+}
+
+.imovel-item-detalhes {
+    font-size: 0.9rem;
+}
+
+.imovel-item-acoes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.85rem;
+}
+
+.imovel-item-acoes .btn-secundario,
+.imovel-item-acoes .btn-remover {
+    min-height: 40px;
+    padding: 0.45rem 1rem;
+    font-size: 0.85rem;
+}
